@@ -1,0 +1,2 @@
+primitive,payload_bytes,iterations,p50_ns,p95_ns,p99_ns,max_ns,mean_ns,ops_per_sec,mib_per_sec
+hkdf_sha512_fixed64,96,5000,3246.0,4621.2,5056.2,53862.0,3637.5,274912.8,25.17

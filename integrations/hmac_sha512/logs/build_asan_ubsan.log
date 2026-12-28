@@ -1,0 +1,2 @@
+CMD: g++ -std=c++23 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined hmac_sha512.cpp -lcrypto -o hmac_sha512_asan
+EXIT_CODE=0

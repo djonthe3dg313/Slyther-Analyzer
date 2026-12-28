@@ -1,0 +1,9 @@
+CMD: setarch x86_64 -R ./hybrid_dual_sig_mldsa87_slhdsa_asan --no-bench
+EXIT_CODE=0
+=== Daniel James Reid — Standalone Hybrid Dual-SIG (ML-DSA-87 + SLH-DSA-SHAKE-256f) ===
+[MODE] Canonical transcript MEASURED LIVE via OpenSSL 3.x SHA-512; signatures [CONTRACT-TEST] pending liboqs 0.17.0
+[PASS] Canonical transcript generated
+[PASS] Header tamper changes transcript
+[PASS] Nonce tamper changes transcript
+[PASS] lane_key_digest 1-bit flip changes transcript
+[PASS] ciphertext_digest 1-bit flip changes transcript

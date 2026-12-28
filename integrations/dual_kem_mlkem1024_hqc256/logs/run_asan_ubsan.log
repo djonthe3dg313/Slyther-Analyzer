@@ -1,0 +1,10 @@
+CMD: setarch x86_64 -R ./dual_kem_mlkem1024_hqc256_asan --no-bench
+EXIT_CODE=0
+=== Daniel James Reid — Standalone Dual-KEM Hybrid Combiner (ML-KEM-1024 + HQC-256) ===
+Domain: LOTUS_PQC_V2_MLKEM1024_HQC256_MLDSA87
+[MODE] Combiner MEASURED LIVE via OpenSSL 3.x HMAC-SHA512; underlying KEMs [CONTRACT-TEST] pending liboqs 0.17.0
+[PASS] Dual-KEM combiner succeeds with 32B + 64B secrets
+[PASS] ML-KEM-1024 1-bit flip changes derived key
+[PASS] HQC-256 1-bit flip changes derived key
+[PASS] Truncated ML-KEM-1024 secret rejected
+[PASS] Truncated HQC-256 secret rejected

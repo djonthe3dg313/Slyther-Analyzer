@@ -1,0 +1,45 @@
+================================================================================
+DESIGNATED BLOCH DESIGNERS (10 CHAINS) — LIVE SANDBOX STRESS TEST & AUDIT LOG
+Architecture: Adonis F# | 18D x 20T x 31G x 2^8Q | 16-Petal Anti-Spin Lotus
+Trajectory  : Start SE (315.0 deg) -> 20T -> End SE (315.0 deg)
+================================================================================
+
+--- 1. C++23 4-Thread 31G Lotus & Bloch Norm Stress Test (100,000 Total Frames) ---
+[C++23 31G STRESS] BTC     | frames=10000/10000 | time=34.01 ms | rate=294016 frames/s | max_norm_err=2.22e-16 | status=PASS
+[C++23 31G STRESS] ETH     | frames=10000/10000 | time=33.87 ms | rate=295245 frames/s | max_norm_err=1.11e-16 | status=PASS
+[C++23 31G STRESS] XRP     | frames=10000/10000 | time=30.91 ms | rate=323495 frames/s | max_norm_err=1.11e-16 | status=PASS
+[C++23 31G STRESS] SOL     | frames=10000/10000 | time=33.58 ms | rate=297817 frames/s | max_norm_err=1.11e-16 | status=PASS
+[C++23 31G STRESS] BNB     | frames=10000/10000 | time=33.69 ms | rate=296800 frames/s | max_norm_err=1.11e-16 | status=PASS
+[C++23 31G STRESS] SOVPQC  | frames=10000/10000 | time=33.55 ms | rate=298042 frames/s | max_norm_err=1.11e-16 | status=PASS
+[C++23 31G STRESS] LTC     | frames=10000/10000 | time=130.22 ms | rate=76793 frames/s | max_norm_err=1.11e-16 | status=PASS
+[C++23 31G STRESS] DOGE    | frames=10000/10000 | time=33.67 ms | rate=297002 frames/s | max_norm_err=2.22e-16 | status=PASS
+[C++23 31G STRESS] ADA     | frames=10000/10000 | time=33.69 ms | rate=296796 frames/s | max_norm_err=1.11e-16 | status=PASS
+[C++23 31G STRESS] PI      | frames=10000/10000 | time=33.74 ms | rate=296351 frames/s | max_norm_err=1.11e-16 | status=PASS
+
+--- 2. SQLite WAL Merkle Chain & HMAC-SHA512 Tamper-Injection Stress Test ---
+[SQLITE WAL STRESS] BTC     | commits=500/500 | time= 14.49 ms | chain_verify=PASS | tamper_inject_row250=CAUGHT | tip=98e8bc257fd854b2
+[SQLITE WAL STRESS] ETH     | commits=500/500 | time= 13.07 ms | chain_verify=PASS | tamper_inject_row250=CAUGHT | tip=f59e52b0ff326451
+[SQLITE WAL STRESS] XRP     | commits=500/500 | time= 12.57 ms | chain_verify=PASS | tamper_inject_row250=CAUGHT | tip=6354e58d4b6a349b
+[SQLITE WAL STRESS] SOL     | commits=500/500 | time= 49.58 ms | chain_verify=PASS | tamper_inject_row250=CAUGHT | tip=250045c9370d4e99
+[SQLITE WAL STRESS] BNB     | commits=500/500 | time= 13.25 ms | chain_verify=PASS | tamper_inject_row250=CAUGHT | tip=2c887f5909eded94
+[SQLITE WAL STRESS] SOVPQC  | commits=500/500 | time= 14.20 ms | chain_verify=PASS | tamper_inject_row250=CAUGHT | tip=2ad003fe6dfeaf3a
+[SQLITE WAL STRESS] LTC     | commits=500/500 | time= 14.63 ms | chain_verify=PASS | tamper_inject_row250=CAUGHT | tip=aad8e5b52d01e41c
+[SQLITE WAL STRESS] DOGE    | commits=500/500 | time= 16.39 ms | chain_verify=PASS | tamper_inject_row250=CAUGHT | tip=53fa31befccb4d85
+[SQLITE WAL STRESS] ADA     | commits=500/500 | time= 12.35 ms | chain_verify=PASS | tamper_inject_row250=CAUGHT | tip=4723abae170f3216
+[SQLITE WAL STRESS] PI      | commits=500/500 | time= 12.65 ms | chain_verify=PASS | tamper_inject_row250=CAUGHT | tip=2031a35bc91b3f5e
+
+--- 3. C-ABI Header Syntax (gcc -Wall -Wextra -Werror) & Forbidden-Token Audit ---
+[HEADER & AUDIT]    BTC     | gcc -Wall -Wextra -Werror=PASS | forbidden_tokens=0
+[HEADER & AUDIT]    ETH     | gcc -Wall -Wextra -Werror=PASS | forbidden_tokens=0
+[HEADER & AUDIT]    XRP     | gcc -Wall -Wextra -Werror=PASS | forbidden_tokens=0
+[HEADER & AUDIT]    SOL     | gcc -Wall -Wextra -Werror=PASS | forbidden_tokens=0
+[HEADER & AUDIT]    BNB     | gcc -Wall -Wextra -Werror=PASS | forbidden_tokens=0
+[HEADER & AUDIT]    SOVPQC  | gcc -Wall -Wextra -Werror=PASS | forbidden_tokens=0
+[HEADER & AUDIT]    LTC     | gcc -Wall -Wextra -Werror=PASS | forbidden_tokens=0
+[HEADER & AUDIT]    DOGE    | gcc -Wall -Wextra -Werror=PASS | forbidden_tokens=0
+[HEADER & AUDIT]    ADA     | gcc -Wall -Wextra -Werror=PASS | forbidden_tokens=0
+[HEADER & AUDIT]    PI      | gcc -Wall -Wextra -Werror=PASS | forbidden_tokens=0
+
+NOTE: Rust (cargo) and Go (go) toolchains are not installed in this sandbox.
+Run ./build_and_test.sh inside each extracted archive on your local Linux host
+to execute native cargo test --release and go test -race -v ./... binaries.

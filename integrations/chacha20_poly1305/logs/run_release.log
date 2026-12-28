@@ -1,0 +1,14 @@
+CMD: ./chacha20_poly1305 --csv=logs/bench_results.csv
+EXIT_CODE=0
+=== Daniel James Reid — Standalone ChaCha20-Poly1305 ===
+[MODE] LIVE OpenSSL 3.x measurement
+[PASS] Encrypt/decrypt round-trip
+[PASS] Ciphertext 1-bit flip rejected
+[PASS] Tag 1-bit flip rejected
+[PASS] AAD 1-bit flip rejected
+[BENCH] chacha20_poly1305_enc size=64B p50=1e+03ns p95=1e+03ns p99=1e+03ns ops/s=9e+05 MiB/s=5e+01
+[BENCH] chacha20_poly1305_dec size=64B p50=1e+03ns p95=1e+03ns p99=1e+03ns ops/s=9e+05 MiB/s=5e+01
+[BENCH] chacha20_poly1305_enc size=1024B p50=1e+03ns p95=1e+03ns p99=2e+03ns ops/s=7e+05 MiB/s=7e+02
+[BENCH] chacha20_poly1305_dec size=1024B p50=1e+03ns p95=1e+03ns p99=2e+03ns ops/s=7e+05 MiB/s=7e+02
+[BENCH] chacha20_poly1305_enc size=65536B p50=2e+04ns p95=2e+04ns p99=3e+04ns ops/s=6e+04 MiB/s=4e+03
+[BENCH] chacha20_poly1305_dec size=65536B p50=2e+04ns p95=2e+04ns p99=3e+04ns ops/s=6e+04 MiB/s=4e+03

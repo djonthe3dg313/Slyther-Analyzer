@@ -5,7 +5,7 @@ pragma solidity ^0.8.20;
 contract PostQuantumERC721 {
     string public name;
     string public symbol;
-    string private immutable metadataURI;
+    string private metadataURI;
 
     address public owner;
     uint256 public totalSupply;

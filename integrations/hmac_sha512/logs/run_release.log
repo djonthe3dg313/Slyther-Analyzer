@@ -1,0 +1,8 @@
+CMD: ./hmac_sha512 --csv=logs/bench_results.csv
+EXIT_CODE=0
+=== Daniel James Reid — Standalone HMAC-SHA512 (RFC 2104) ===
+[MODE] LIVE OpenSSL 3.x measurement
+[PASS] HMAC-SHA512 generation & 1-bit key tamper sensitivity
+[BENCH] hmac_sha512 size=64B p50=2e+03ns p95=2e+03ns p99=2e+03ns ops/s=6e+05 MiB/s=4e+01
+[BENCH] hmac_sha512 size=1024B p50=3e+03ns p95=3e+03ns p99=4e+03ns ops/s=3e+05 MiB/s=3e+02
+[BENCH] hmac_sha512 size=65536B p50=8e+04ns p95=9e+04ns p99=9e+04ns ops/s=1e+04 MiB/s=8e+02

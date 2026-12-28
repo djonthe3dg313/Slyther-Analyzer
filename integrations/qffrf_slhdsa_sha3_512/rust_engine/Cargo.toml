@@ -1,0 +1,11 @@
+[package]
+name = "qffrf_slhdsa_sha3_512"
+version = "1.0.0"
+edition = "2021"
+
+[lib]
+name = "qffrf_slhdsa_sha3_512"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+sha3 = "0.10"

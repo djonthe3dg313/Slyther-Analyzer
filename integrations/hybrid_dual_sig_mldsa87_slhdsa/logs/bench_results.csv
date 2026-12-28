@@ -1,0 +1,2 @@
+primitive,payload_bytes,iterations,p50_ns,p95_ns,p99_ns,max_ns,mean_ns,ops_per_sec,mib_per_sec
+hybrid_dual_sig_transcript_sha512,185,5000,657.0,682.0,734.1,35118.0,678.9,1472968.8,259.88

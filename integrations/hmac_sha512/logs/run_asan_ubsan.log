@@ -1,0 +1,5 @@
+CMD: setarch x86_64 -R ./hmac_sha512_asan --no-bench
+EXIT_CODE=0
+=== Daniel James Reid — Standalone HMAC-SHA512 (RFC 2104) ===
+[MODE] LIVE OpenSSL 3.x measurement
+[PASS] HMAC-SHA512 generation & 1-bit key tamper sensitivity

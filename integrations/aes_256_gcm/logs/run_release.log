@@ -1,0 +1,14 @@
+CMD: ./aes_256_gcm --csv=logs/bench_results.csv
+EXIT_CODE=0
+=== Daniel James Reid — Standalone AES-256-GCM ===
+[MODE] LIVE OpenSSL 3.x measurement
+[PASS] Encrypt/decrypt round-trip
+[PASS] Ciphertext 1-bit flip rejected
+[PASS] Tag 1-bit flip rejected
+[PASS] AAD 1-bit flip rejected
+[BENCH] aes_256_gcm_enc size=64B p50=7e+02ns p95=8e+02ns p99=1e+03ns ops/s=1e+06 MiB/s=8e+01
+[BENCH] aes_256_gcm_dec size=64B p50=7e+02ns p95=7e+02ns p99=9e+02ns ops/s=1e+06 MiB/s=8e+01
+[BENCH] aes_256_gcm_enc size=1024B p50=9e+02ns p95=9e+02ns p99=1e+03ns ops/s=1e+06 MiB/s=1e+03
+[BENCH] aes_256_gcm_dec size=1024B p50=9e+02ns p95=9e+02ns p99=1e+03ns ops/s=1e+06 MiB/s=1e+03
+[BENCH] aes_256_gcm_enc size=65536B p50=1e+04ns p95=1e+04ns p99=2e+04ns ops/s=9e+04 MiB/s=6e+03
+[BENCH] aes_256_gcm_dec size=65536B p50=1e+04ns p95=1e+04ns p99=2e+04ns ops/s=9e+04 MiB/s=6e+03

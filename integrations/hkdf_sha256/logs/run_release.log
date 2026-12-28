@@ -1,0 +1,6 @@
+CMD: ./hkdf_sha256 --csv=logs/bench_results.csv
+EXIT_CODE=0
+=== Daniel James Reid — Standalone HKDF-SHA256 (RFC 5869 Baseline) ===
+[MODE] LIVE OpenSSL 3.x measurement
+[PASS] HKDF-SHA256 determinism & domain separation
+[BENCH] hkdf_sha256_evp32 size=96B p50=5e+03ns p95=7e+03ns p99=7e+03ns ops/s=2e+05 MiB/s=2e+01

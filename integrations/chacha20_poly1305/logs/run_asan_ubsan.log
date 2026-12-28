@@ -1,0 +1,8 @@
+CMD: setarch x86_64 -R ./chacha20_poly1305_asan --no-bench
+EXIT_CODE=0
+=== Daniel James Reid — Standalone ChaCha20-Poly1305 ===
+[MODE] LIVE OpenSSL 3.x measurement
+[PASS] Encrypt/decrypt round-trip
+[PASS] Ciphertext 1-bit flip rejected
+[PASS] Tag 1-bit flip rejected
+[PASS] AAD 1-bit flip rejected

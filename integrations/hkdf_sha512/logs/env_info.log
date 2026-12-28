@@ -1,0 +1,15 @@
+=== Environment Metadata ===
+UTC timestamp: 2026-12-19T03:41:48Z
+Linux ace 6.12.119+ #1 SMP Thu Dec  3 07:34:34 UTC 2026 x86_64 GNU/Linux
+g++ (Debian 12.2.0-14+deb12u1) 12.2.0
+OpenSSL 3.0.22 25 Aug 2026 (Library: OpenSSL 3.0.22 25 Aug 2026)
+Python 3.11.2
+sqlite3 3.40.1
+cryptography 38.0.4
+liboqs check: NOT INSTALLED on this VM
+CPU(s):                                  2
+On-line CPU(s) list:                     0,1
+Model name:                              Intel(R) Xeon(R) 6985P-C
+Thread(s) per core:                      1
+Core(s) per socket:                      2
+NUMA node0 CPU(s):                       0,1

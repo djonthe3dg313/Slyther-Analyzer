@@ -1,0 +1,2 @@
+CMD: g++ -std=c++23 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined chacha20_poly1305.cpp -lcrypto -o chacha20_poly1305_asan
+EXIT_CODE=0

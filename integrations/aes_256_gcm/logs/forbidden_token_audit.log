@@ -1,0 +1,17 @@
+CMD: python3 forbidden_token_scan.py .
+EXIT_CODE=0
+=== Forbidden-Token & Scope Audit: /working_dir/c_377ac1a2b7341042/artifacts/file_generation/ttl=63d/intermediate/individual_18/aes_256_gcm ===
+[CHECK] RULE_NO_SHM_FS_PATH: verified
+[CHECK] RULE_NO_POSIX_SHARED_OPEN: verified
+[CHECK] RULE_NO_SHARED_MMAP: verified
+[CHECK] RULE_NO_FAST_USERSPACE_LOCK: verified
+[CHECK] RULE_NO_NON_FIPS_HASH: verified
+[CHECK] RULE_NO_HEX_SENTINEL: verified
+[CHECK] RULE_NO_DESTRUCT_OPCODE: verified
+[CHECK] RULE_SCOPE_HARDWARE_EXCL: verified
+[CHECK] RULE_SCOPE_GRANT_EXCL: verified
+[CHECK] RULE_SCOPE_BRAND_EXCL: verified
+[CHECK] RULE_SCOPE_ENTITY_EXCL: verified
+Files scanned: 4
+Total forbidden hits: 0
+[PASS] ZeroShmPureUserspace & strict scope audit PASSED (0 hits).

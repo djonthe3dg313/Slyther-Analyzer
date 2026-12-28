@@ -31,6 +31,31 @@ network interfaces into a transaction-processing service.
 | `pi-harmonic-adonis-standalone/` | Earlier standalone `.pi` sandbox and its own notes. |
 | `pi-harmonic-adonis-rail-v2/` | Pi v2 rail implementation and manifest. The separately supplied `.py` attachment is byte-identical and is stored once. |
 | `sqsp-hqca-64sqsa-userspace/` | Rust/Python userspace pipeline and its manifest. |
+| `aes_256_gcm/` | AES-256-GCM C++ reference, forbidden-token Python scanner, and benchmark/build logs. |
+| `bloch_designer_ada/` | Bloch Designer ADA Rust/Go engine, C header, WAL store, and stress-test log. |
+| `bloch_designer_bnb/` | Bloch Designer BNB Rust/Go engine, C header, WAL store, and stress-test log. |
+| `bloch_designer_btc/` | Bloch Designer BTC Rust/Go engine, C header, WAL store, and stress-test log. |
+| `bloch_designer_doge/` | Bloch Designer DOGE Rust/Go engine, C header, WAL store, and stress-test log. |
+| `bloch_designer_eth/` | Bloch Designer ETH Rust/Go engine, C header, WAL store, and stress-test log. |
+| `bloch_designer_ltc/` | Bloch Designer LTC Rust/Go engine, C header, WAL store, and stress-test log. |
+| `bloch_designer_pi/` | Bloch Designer PI Rust/Go engine, C header, WAL store, and stress-test log. |
+| `bloch_designer_sol/` | Bloch Designer SOL Rust/Go engine, C header, WAL store, and stress-test log. |
+| `bloch_designer_xrp/` | Bloch Designer XRP Rust/Go engine, C header, WAL store, and stress-test log. |
+| `bloch_designers_master_workspace/` | Master workspace v3 uniting all 9 Bloch Designer chain engines, `run_all.sh`, and `forbidden_token_remediator.py`. |
+| `bloch_forbidden_token_remediator/` | Standalone Python forbidden-token remediator tool (upgraded to v3 script). |
+| `chacha20_poly1305/` | ChaCha20-Poly1305 C++ reference, forbidden-token scanner, and benchmark/build logs. |
+| `dual_kem_mlkem1024_hqc256/` | Dual KEM (ML-KEM-1024 + HQC-256) C++ reference, forbidden-token scanner, and logs. |
+| `hkdf_sha256/` | HKDF-SHA256 C++ reference, forbidden-token scanner, and benchmark/build logs. |
+| `hkdf_sha512/` | HKDF-SHA512 C++ reference, forbidden-token scanner, and benchmark/build logs. |
+| `hmac_sha512/` | HMAC-SHA512 C++ reference, forbidden-token scanner, and benchmark/build logs. |
+| `hybrid_dual_sig_mldsa87_slhdsa/` | Hybrid Dual Signature (ML-DSA-87 + SLH-DSA) C++ reference, forbidden-token scanner, and logs. |
+| `hybrid_key_exchange_engine/` | Hybrid Key Exchange Engine v2 (ML-KEM + classical) Python reference and tests. |
+| `hybrid_pqc_classical_encryption_engine/` | Hybrid PQC + Classical Encryption Engine v2 Python reference and tests. |
+| `mayo_multivariate_signature_engine/` | MAYO Multivariate Signature Engine v2 Python reference and tests. |
+| `puf_qpuf_sovereign_core_framework_v7/` | PUF/QPUF Sovereign Core Framework v7 (C++23, Rust, Python, SQL schema/DB). |
+| `qffrf_mldsa65_sha512/` | QFFRF ML-DSA-65 + SHA-512 Rust/Go engine and C header. |
+| `qffrf_slhdsa_sha3_512/` | QFFRF SLH-DSA + SHA3-512 Rust/Go engine and C header. |
+| `sqisign_isogeny_signature_engine/` | SQIsign Isogeny Signature Engine v2 Python reference and tests. |
 
 Each bundle retains its internal file layout and documentation. The two SQBTC
 stack versions are intentionally not merged because their interfaces and

@@ -1,0 +1,2 @@
+primitive,payload_bytes,iterations,p50_ns,p95_ns,p99_ns,max_ns,mean_ns,ops_per_sec,mib_per_sec
+hkdf_sha256_evp32,96,5000,4944.0,6806.1,7412.1,40729.0,5468.5,182866.2,16.74

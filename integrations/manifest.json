@@ -79,6 +79,181 @@
       "layer": "artifact-pipeline-reference",
       "runtime": "reference_only",
       "path": "sqsp-hqca-64sqsa-userspace"
+    },
+    {
+      "id": "aes-256-gcm",
+      "name": "AES-256-GCM C++ reference and forbidden-token scanner",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "aes_256_gcm"
+    },
+    {
+      "id": "bloch-designer-ada",
+      "name": "Bloch Designer ADA Rust/Go engine",
+      "layer": "multi-chain-engine-reference",
+      "runtime": "reference_only",
+      "path": "bloch_designer_ada"
+    },
+    {
+      "id": "bloch-designer-bnb",
+      "name": "Bloch Designer BNB Rust/Go engine",
+      "layer": "multi-chain-engine-reference",
+      "runtime": "reference_only",
+      "path": "bloch_designer_bnb"
+    },
+    {
+      "id": "bloch-designer-btc",
+      "name": "Bloch Designer BTC Rust/Go engine",
+      "layer": "multi-chain-engine-reference",
+      "runtime": "reference_only",
+      "path": "bloch_designer_btc"
+    },
+    {
+      "id": "bloch-designer-doge",
+      "name": "Bloch Designer DOGE Rust/Go engine",
+      "layer": "multi-chain-engine-reference",
+      "runtime": "reference_only",
+      "path": "bloch_designer_doge"
+    },
+    {
+      "id": "bloch-designer-eth",
+      "name": "Bloch Designer ETH Rust/Go engine",
+      "layer": "multi-chain-engine-reference",
+      "runtime": "reference_only",
+      "path": "bloch_designer_eth"
+    },
+    {
+      "id": "bloch-designer-ltc",
+      "name": "Bloch Designer LTC Rust/Go engine",
+      "layer": "multi-chain-engine-reference",
+      "runtime": "reference_only",
+      "path": "bloch_designer_ltc"
+    },
+    {
+      "id": "bloch-designer-pi",
+      "name": "Bloch Designer PI Rust/Go engine",
+      "layer": "multi-chain-engine-reference",
+      "runtime": "reference_only",
+      "path": "bloch_designer_pi"
+    },
+    {
+      "id": "bloch-designer-sol",
+      "name": "Bloch Designer SOL Rust/Go engine",
+      "layer": "multi-chain-engine-reference",
+      "runtime": "reference_only",
+      "path": "bloch_designer_sol"
+    },
+    {
+      "id": "bloch-designer-xrp",
+      "name": "Bloch Designer XRP Rust/Go engine",
+      "layer": "multi-chain-engine-reference",
+      "runtime": "reference_only",
+      "path": "bloch_designer_xrp"
+    },
+    {
+      "id": "bloch-designers-master-workspace",
+      "name": "Bloch Designers Master Workspace (v3)",
+      "layer": "multi-chain-engine-reference",
+      "runtime": "reference_only",
+      "path": "bloch_designers_master_workspace"
+    },
+    {
+      "id": "bloch-forbidden-token-remediator",
+      "name": "Bloch forbidden-token remediator",
+      "layer": "tooling-reference",
+      "runtime": "reference_only",
+      "path": "bloch_forbidden_token_remediator"
+    },
+    {
+      "id": "chacha20-poly1305",
+      "name": "ChaCha20-Poly1305 C++ reference and forbidden-token scanner",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "chacha20_poly1305"
+    },
+    {
+      "id": "dual-kem-mlkem1024-hqc256",
+      "name": "Dual KEM (ML-KEM-1024 + HQC-256) C++ reference",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "dual_kem_mlkem1024_hqc256"
+    },
+    {
+      "id": "hkdf-sha256",
+      "name": "HKDF-SHA256 C++ reference and forbidden-token scanner",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "hkdf_sha256"
+    },
+    {
+      "id": "hkdf-sha512",
+      "name": "HKDF-SHA512 C++ reference and forbidden-token scanner",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "hkdf_sha512"
+    },
+    {
+      "id": "hmac-sha512",
+      "name": "HMAC-SHA512 C++ reference and forbidden-token scanner",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "hmac_sha512"
+    },
+    {
+      "id": "hybrid-dual-sig-mldsa87-slhdsa",
+      "name": "Hybrid Dual Signature (ML-DSA-87 + SLH-DSA) C++ reference",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "hybrid_dual_sig_mldsa87_slhdsa"
+    },
+    {
+      "id": "hybrid-key-exchange-engine",
+      "name": "Hybrid Key Exchange Engine v2 (ML-KEM + classical)",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "hybrid_key_exchange_engine"
+    },
+    {
+      "id": "hybrid-pqc-classical-encryption-engine",
+      "name": "Hybrid PQC + Classical Encryption Engine v2",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "hybrid_pqc_classical_encryption_engine"
+    },
+    {
+      "id": "mayo-multivariate-signature-engine",
+      "name": "MAYO Multivariate Signature Engine v2",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "mayo_multivariate_signature_engine"
+    },
+    {
+      "id": "puf-qpuf-sovereign-core-framework-v7",
+      "name": "PUF/QPUF Sovereign Core Framework v7 (C++23/Rust/Python/SQL)",
+      "layer": "cryptography-and-hardware-reference",
+      "runtime": "reference_only",
+      "path": "puf_qpuf_sovereign_core_framework_v7"
+    },
+    {
+      "id": "qffrf-mldsa65-sha512",
+      "name": "QFFRF ML-DSA-65 + SHA-512 Rust/Go engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "qffrf_mldsa65_sha512"
+    },
+    {
+      "id": "qffrf-slhdsa-sha3-512",
+      "name": "QFFRF SLH-DSA + SHA3-512 Rust/Go engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "qffrf_slhdsa_sha3_512"
+    },
+    {
+      "id": "sqisign-isogeny-signature-engine",
+      "name": "SQIsign Isogeny Signature Engine v2",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "sqisign_isogeny_signature_engine"
     }
   ]
 }

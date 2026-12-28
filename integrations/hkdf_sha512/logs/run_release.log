@@ -1,0 +1,6 @@
+CMD: ./hkdf_sha512 --csv=logs/bench_results.csv
+EXIT_CODE=0
+=== Daniel James Reid — Standalone HKDF-SHA512 (RFC 5869, Fixed-Capacity ScrubbedBytes) ===
+[MODE] LIVE OpenSSL 3.x measurement
+[PASS] HKDF-SHA512 determinism & domain separation
+[BENCH] hkdf_sha512_fixed64 size=96B p50=3e+03ns p95=5e+03ns p99=5e+03ns ops/s=3e+05 MiB/s=3e+01

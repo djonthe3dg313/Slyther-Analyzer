@@ -1,0 +1,2 @@
+primitive,payload_bytes,iterations,p50_ns,p95_ns,p99_ns,max_ns,mean_ns,ops_per_sec,mib_per_sec
+dual_kem_hkdf_sha512_combiner,96,5000,3258.0,3318.0,3372.0,44597.0,3318.8,301309.8,27.59

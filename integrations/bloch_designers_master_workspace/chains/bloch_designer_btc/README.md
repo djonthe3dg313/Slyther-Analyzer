@@ -1,0 +1,16 @@
+# Designated Bloch Designer v2: Bitcoin (BTC)
+
+- **Chain ID**: `0x42544331`
+- **Native Signature**: secp256k1 (ECDSA / BIP-340 Schnorr)
+- **Native Hash**: SHA-256d (Double SHA-256) + HASH160
+- **PQC Signatures**: ML-DSA-65 (FIPS 204) + SLH-DSA-SHAKE-256f (FIPS 205) (ML-DSA PK `1952` B, Sig `3309` B; SLH-DSA PK `64` B, Sig `49,856` B)
+- **PQC / Sovereign Hash**: SHA-512 (FIPS 180-4) (64-byte digest)
+- **Bloch Lotus Geometry**: Adonis Cascading Harmonic F#4 (`369.9944227116344 Hz`) across `18D x 20T x 31G x 2^8Q`, Dual-Plane Split-Time 16-Petal Same-Direction Anti-Spin Lotus inside the Unit Bloch Sphere, starting at SE (`315 deg`) and closing on SE (`315 deg`) with designated phase offset `0.0 deg`.
+- **Persistence & CGo**: `go_engine/wal_store.go` (`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;`) + `go_engine/cgo_bridge.go` (`-tags cgo_rust`) + `go_engine/engine_test.go` (`go test -race -v ./...`).
+- **Sandbox Stress Log**: See `stress_test_report.log` included in this archive.
+
+## Local Build & Stress Test
+```bash
+chmod +x build_and_test.sh
+./build_and_test.sh
+```

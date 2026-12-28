@@ -1,0 +1,8 @@
+CMD: setarch x86_64 -R ./aes_256_gcm_asan --no-bench
+EXIT_CODE=0
+=== Daniel James Reid — Standalone AES-256-GCM ===
+[MODE] LIVE OpenSSL 3.x measurement
+[PASS] Encrypt/decrypt round-trip
+[PASS] Ciphertext 1-bit flip rejected
+[PASS] Tag 1-bit flip rejected
+[PASS] AAD 1-bit flip rejected

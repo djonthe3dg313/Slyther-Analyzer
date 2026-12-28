@@ -1,0 +1,5 @@
+CMD: setarch x86_64 -R ./hkdf_sha256_asan --no-bench
+EXIT_CODE=0
+=== Daniel James Reid — Standalone HKDF-SHA256 (RFC 5869 Baseline) ===
+[MODE] LIVE OpenSSL 3.x measurement
+[PASS] HKDF-SHA256 determinism & domain separation

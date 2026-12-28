@@ -1,0 +1,13 @@
+[package]
+name = "qffrf_mldsa65_sha512"
+version = "1.0.0"
+edition = "2021"
+
+[lib]
+name = "qffrf_mldsa65_sha512"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+fips204 = "0.4"
+sha2 = "0.10"
+rand_core = { version = "0.6", features = ["getrandom"] }

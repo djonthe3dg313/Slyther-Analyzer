@@ -5,3 +5,9 @@ __pycache__/
 build/
 dist/
 .refact/
+out/
+cache/
+broadcast/
+lib/
+target/
+Cargo.lock

@@ -1,0 +1,2 @@
+CMD: g++ -std=c++23 -O3 -Wall -Wextra -Werror -pthread chacha20_poly1305.cpp -lcrypto -o chacha20_poly1305
+EXIT_CODE=0
