@@ -100,4 +100,46 @@ contract PostQuantumTokensTest is Test {
         assertEq(token.balanceOf(RECIPIENT), uint256(amount) - uint256(sendAmt));
         assertEq(token.balanceOf(ALICE), sendAmt);
     }
+
+    function test_ERC721_SafeTransferToReceiverContract() public {
+        MockERC721Receiver receiver = new MockERC721Receiver();
+        nft.mint(RECIPIENT, hex"aabbcc");
+
+        vm.prank(RECIPIENT);
+        nft.safeTransferFrom(RECIPIENT, address(receiver), 1, hex"0102");
+        assertEq(nft.ownerOf(1), address(receiver));
+        assertEq(receiver.lastTokenId(), 1);
+    }
+
+    function test_ERC721_SafeTransferRevertsForNonReceiverContract() public {
+        NonReceiverContract nonReceiver = new NonReceiverContract();
+        nft.mint(RECIPIENT, hex"aabbcc");
+
+        vm.prank(RECIPIENT);
+        vm.expectRevert("non-ERC721Receiver");
+        nft.safeTransferFrom(RECIPIENT, address(nonReceiver), 1);
+    }
+
+    function test_ERC721_OwnershipTransferredEvent() public {
+        vm.expectEmit(true, true, false, false);
+        emit PostQuantumERC721.OwnershipTransferred(address(this), ALICE);
+        nft.transferOwnership(ALICE);
+        assertEq(nft.owner(), ALICE);
+    }
 }
+
+contract MockERC721Receiver is IERC721Receiver {
+    uint256 public lastTokenId;
+
+    function onERC721Received(address, address, uint256 tokenId, bytes calldata)
+        external
+        override
+        returns (bytes4)
+    {
+        lastTokenId = tokenId;
+        return IERC721Receiver.onERC721Received.selector;
+    }
+}
+
+contract NonReceiverContract {}
+

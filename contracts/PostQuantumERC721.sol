@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
+interface IERC721Receiver {
+    function onERC721Received(address operator, address from, uint256 tokenId, bytes calldata data)
+        external
+        returns (bytes4);
+}
+
 /// @notice Minimal owner-minted ERC-721 with on-chain SPHINCS+ signatures.
 contract PostQuantumERC721 {
     string public name;
@@ -19,12 +25,14 @@ contract PostQuantumERC721 {
     event Approval(address indexed owner, address indexed approved, uint256 indexed tokenId);
     event ApprovalForAll(address indexed owner, address indexed operator, bool approved);
     event PostQuantumMint(address indexed to, uint256 indexed tokenId, bytes32 signatureHash);
+    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
     constructor(string memory name_, string memory symbol_, string memory metadataURI_) {
         name = name_;
         symbol = symbol_;
         metadataURI = metadataURI_;
         owner = msg.sender;
+        emit OwnershipTransferred(address(0), msg.sender);
     }
 
     modifier onlyOwner() {
@@ -83,7 +91,26 @@ contract PostQuantumERC721 {
     }
 
     function safeTransferFrom(address from, address to, uint256 tokenId) external {
+        safeTransferFrom(from, to, tokenId, "");
+    }
+
+    function safeTransferFrom(address from, address to, uint256 tokenId, bytes memory data) public {
         transferFrom(from, to, tokenId);
+        require(_checkOnERC721Received(from, to, tokenId, data), "non-ERC721Receiver");
+    }
+
+    function _checkOnERC721Received(address from, address to, uint256 tokenId, bytes memory data)
+        private
+        returns (bool)
+    {
+        if (to.code.length == 0) {
+            return true;
+        }
+        try IERC721Receiver(to).onERC721Received(msg.sender, from, tokenId, data) returns (bytes4 retval) {
+            return retval == IERC721Receiver.onERC721Received.selector;
+        } catch {
+            return false;
+        }
     }
 
     function tokenURI(uint256 tokenId) external view returns (string memory) {
@@ -116,6 +143,7 @@ contract PostQuantumERC721 {
 
     function transferOwnership(address newOwner) external onlyOwner {
         require(newOwner != address(0), "zero owner");
+        emit OwnershipTransferred(owner, newOwner);
         owner = newOwner;
     }
 }

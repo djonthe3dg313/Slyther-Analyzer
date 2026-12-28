@@ -65,7 +65,6 @@ func main() {
 		panic(err)
 	}
 	ok := (hdr.MaskedMagicTag ^ QpufAsciiTag ^ 0x17090369) == ReidMagicTag
-	fmt.Printf("[ML-DSA-65 + SHA-512] seq=%d header_ok=%v tip=%s
-",
+	fmt.Printf("[ML-DSA-65 + SHA-512] seq=%d header_ok=%v tip=%s\n",
 		hdr.SequenceID, ok, hex.EncodeToString(hdr.SHA512Digest[:16]))
 }

@@ -33,6 +33,5 @@ func (e *Sha3Engine) HashAndChain(payload []byte) [64]byte {
 func main() {
 	eng := &Sha3Engine{}
 	d := eng.HashAndChain([]byte("QFFRF-SLHDSA-SHA3-512-GENESIS"))
-	fmt.Printf("[SLH-DSA + SHA3-512] seq=%d tip=%s
-", eng.seq, hex.EncodeToString(d[:16]))
+	fmt.Printf("[SLH-DSA + SHA3-512] seq=%d tip=%s\n", eng.seq, hex.EncodeToString(d[:16]))
 }
