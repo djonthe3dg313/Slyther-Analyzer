@@ -11,3 +11,4 @@ broadcast/
 lib/
 target/
 Cargo.lock
+*.so
