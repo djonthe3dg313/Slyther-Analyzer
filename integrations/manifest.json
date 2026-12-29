@@ -275,6 +275,76 @@
       "layer": "pipeline-reference",
       "runtime": "reference_only",
       "path": "combo_triple_sovereign_stack_perfect100"
+    },
+    {
+      "id": "algo-lotus-pqc-6layer-31gate-engine",
+      "name": "Lotus PQC 6-Layer 31-Gate Engine",
+      "layer": "algorithm-reference",
+      "runtime": "reference_only",
+      "path": "algo_lotus_pqc_6layer_31gate_engine"
+    },
+    {
+      "id": "algo-qae-variational-option-pricer",
+      "name": "QAE Variational Option Pricer",
+      "layer": "algorithm-reference",
+      "runtime": "reference_only",
+      "path": "algo_qae_variational_option_pricer"
+    },
+    {
+      "id": "algo-qaoa-zeno-lattice",
+      "name": "QAOA Zeno Lattice Engine",
+      "layer": "algorithm-reference",
+      "runtime": "reference_only",
+      "path": "algo_qaoa_zeno_lattice"
+    },
+    {
+      "id": "algo-qec-surface-braid-syndrome",
+      "name": "QEC Surface Braid Syndrome Engine",
+      "layer": "algorithm-reference",
+      "runtime": "reference_only",
+      "path": "algo_qec_surface_braid_syndrome"
+    },
+    {
+      "id": "combo-quad-sovereign-defense",
+      "name": "Combo Quad Sovereign Defense Engine",
+      "layer": "pipeline-reference",
+      "runtime": "reference_only",
+      "path": "combo_quad_sovereign_defense"
+    },
+    {
+      "id": "combo-star-defense-stack-996",
+      "name": "Combo Star Defense Stack 996",
+      "layer": "pipeline-reference",
+      "runtime": "reference_only",
+      "path": "combo_star_defense_stack_996"
+    },
+    {
+      "id": "dilithium-mldsa-signature-engine",
+      "name": "Dilithium / ML-DSA Signature Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "dilithium_mldsa_signature_engine"
+    },
+    {
+      "id": "kangarootwelve-parallel-hash-engine",
+      "name": "KangarooTwelve Parallel Hash Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "kangarootwelve_parallel_hash_engine"
+    },
+    {
+      "id": "lms-hss-hash-signature-engine",
+      "name": "LMS/HSS Hash-Based Signature Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "lms_hss_hash_signature_engine"
+    },
+    {
+      "id": "sovereign-stack-v7-certified",
+      "name": "Sovereign Stack v7 Certified (C++23/Go/Python/Rust)",
+      "layer": "pipeline-reference",
+      "runtime": "reference_only",
+      "path": "sovereign_stack_v7_certified"
     }
   ]
 }

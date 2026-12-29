@@ -1,0 +1,133 @@
+{
+  "stack": "sovereign_stack_v7",
+  "ipc_mode": "ZeroShmPureUserspace",
+  "entry_count": 23,
+  "entries": [
+    {
+      "path": "docs",
+      "kind": "dir",
+      "size_bytes": 0,
+      "sha512": ""
+    },
+    {
+      "path": "docs/whitepaper_v7.md",
+      "kind": "file",
+      "size_bytes": 663,
+      "sha512": "cea0574025218dd0d5a520cf1a828b756911a5fe4d802e5b9f824ce0cab639774cb9f3644555d255d79616919c90e324a592235055cf85a2e5f5f3615e17ad64"
+    },
+    {
+      "path": "engines",
+      "kind": "dir",
+      "size_bytes": 0,
+      "sha512": ""
+    },
+    {
+      "path": "engines/cpp23",
+      "kind": "dir",
+      "size_bytes": 0,
+      "sha512": ""
+    },
+    {
+      "path": "engines/cpp23/harness_v7.cpp",
+      "kind": "file",
+      "size_bytes": 15871,
+      "sha512": "4141cf277ad3427c3f629a87edd3c0437e5c241587cc946ed2fdf1ce7cf3885ad271d64662f19b5002aadc63f4175b57fdd1c8c5774387e80be356fd00f7c91e"
+    },
+    {
+      "path": "engines/go_gateway",
+      "kind": "dir",
+      "size_bytes": 0,
+      "sha512": ""
+    },
+    {
+      "path": "engines/go_gateway/indexer.go",
+      "kind": "file",
+      "size_bytes": 2064,
+      "sha512": "f197db290848573621ea3b053071aa8617c656fdd15e917c9a0fe78245d37d049f727499a1e4a74b135863265bbc941b5176a72360b9b10c328930069940dd6d"
+    },
+    {
+      "path": "engines/python_spectral",
+      "kind": "dir",
+      "size_bytes": 0,
+      "sha512": ""
+    },
+    {
+      "path": "engines/python_spectral/basis_check.py",
+      "kind": "file",
+      "size_bytes": 475,
+      "sha512": "7f084d437d91cb91f2b974e785eade4d9ebd4b17b65f0d1a42d0d2b40b69b2ed14654988a73df54cef795773102b07ca5d3af64d5395647b8ac0fe4673155011"
+    },
+    {
+      "path": "engines/rust_no_std",
+      "kind": "dir",
+      "size_bytes": 0,
+      "sha512": ""
+    },
+    {
+      "path": "engines/rust_no_std/lib.rs",
+      "kind": "file",
+      "size_bytes": 617,
+      "sha512": "11b3aade0a057b36200cc35d2844b34ed8e029505efe23c3832a7656f2e54ee26e98048b5e7f45b43c66075ea3a2c7a024050122a1adaa090473fce39c0cfc37"
+    },
+    {
+      "path": "index",
+      "kind": "dir",
+      "size_bytes": 0,
+      "sha512": ""
+    },
+    {
+      "path": "index/benchmark_v7.json",
+      "kind": "file",
+      "size_bytes": 858,
+      "sha512": "b3df97dc81ea03a4dffb3249cd5d26bb085861aa821900c5c6b91e6427a16d6109dc8a4ba518c868012a7d7901056f4ddaf8bacbabdd51f82a22e303f6015d25"
+    },
+    {
+      "path": "index/certification_v7.json",
+      "kind": "file",
+      "size_bytes": 2075,
+      "sha512": "97d9775eeb4d696793776813ff13fee8404217c059116768c2ece2e4faf486518c923453f3ddcec2990e35a6f3f33d194c6adce88c25becfb9f414574cd68c49"
+    },
+    {
+      "path": "tests",
+      "kind": "dir",
+      "size_bytes": 0,
+      "sha512": ""
+    },
+    {
+      "path": "tests/certification_v7.log",
+      "kind": "file",
+      "size_bytes": 1054,
+      "sha512": "f00a144d2f433dc94e1f1adfa94cf3891969387f603248f37dd45808adc558588da25bb4cb1daa333ea67578db6e56a5ea8b2672e75540de9f93fe9c202f4b7d"
+    },
+    {
+      "path": "tests/certify_linked_v7.cpp",
+      "kind": "file",
+      "size_bytes": 10019,
+      "sha512": "b37d97faa39ea6398d367ab28a2970acd3abc54697123970391e5922fc3411204e4bd8015f4541b1323c53e1d30206426341814fde93fba2245ab66cc71b6963"
+    },
+    {
+      "path": "tests/certify_linked_v7_o3",
+      "kind": "file",
+      "size_bytes": 61328,
+      "sha512": "75eee46b5e3a390d8cf808aae1411169fb44c8d83308f87ebd9690556c3c4b31527a4fdc6f80e693f5e0bacad534c56bc8115caa06b614fd2a049c622ad3604a"
+    },
+    {
+      "path": "tests/certify_linked_v7_tsan",
+      "kind": "file",
+      "size_bytes": 265512,
+      "sha512": "656668f0be006a1475e59578afbefefed175209c371e32ff2b47340f936a3264b592a6d3eec74fdcd7eff93f0e88f131476fc5b67688822f227014b1c09001fd"
+    },
+    {
+      "path": "tests/harness_v7.log",
+      "kind": "file",
+      "size_bytes": 376,
+      "sha512": "0f663323783cf9acd4d7c2cb945e84ff1510834d27cfc74b2ad0fbbe952bd6b14c0705eaa81f88a0aa0d968bf8baa5f7345621eb37f8619e3e7dac5a8c8d66cc"
+    },
+    {
+      "path": "trees",
+      "kind": "dir",
+      "size_bytes": 0,
+      "sha512": ""
+    }
+  ]
+}

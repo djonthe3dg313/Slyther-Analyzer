@@ -1,0 +1,6 @@
+[
+  {"id":"64Q_31G_Split_Cascade","domain":"Bounded8LaneSimulation","proof":"Norm1+ExactAdjointInverse","verified":true,"invariant_ok":true,"iterations":2000,"mean_us":4.9290,"max_us":217.4300,"max_residual":1.116e-15},
+  {"id":"18D_Cayley_ZeroShm","domain":"SubspaceGivens+ZeroShm","proof":"Norm1+InverseGivens+ZeroShm","verified":true,"invariant_ok":true,"iterations":2000,"mean_us":3.4447,"max_us":20.7930,"max_residual":2.220e-16},
+  {"id":"SHA512_Merkle_Chain","domain":"FIPS180-4_WALChain","proof":"SequentialSHA512+Scrub","verified":true,"invariant_ok":true,"iterations":2000,"mean_us":5.6625,"max_us":335.5260,"max_residual":0.000e+00},
+  {"id":"PQC_Envelope_Reconciled","domain":"DomainEnvelopeSHA512","proof":"DualPassMatch+Scrub","verified":true,"invariant_ok":true,"iterations":2000,"mean_us":21.8778,"max_us":39.0720,"max_residual":0.000e+00}
+]

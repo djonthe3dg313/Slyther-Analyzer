@@ -1,0 +1,17 @@
+=== EXECUTING KGGCUA STAR LATTICE ENGINE STANDALONE VERIFICATION ===
+Engine: KGGCUA Star Lattice Engine (18D x 18G x 12T F# CCW Adonis)
+Sweep Trajectory: SOUTH_EAST (315.0°) -> COUNTER-CLOCKWISE (+45.0°) -> EAST (360.0° / 0.0°)
+Spatiotemporal Cells: 3888 ([18D, 18G, 12T])
+Uncorrected Fidelity: 0.99749415
+Stabilized Fidelity: 1.0
+Residual Fluctuation: 4.44e-16
+Max Unitarity Error: 2.22e-16 (Ceiling <= 1e-16)
+Hardware Cascade Duration: 2160.0 ns (Budget: 2500.0 ns)
+All Timing Pass: True
+SQLite WAL Merkle Digest: f4b7aa1fc1f349b34b8153e34273d420...
+ML-DSA-65 Signature: 9b5c7e6bbffeff642feaeca1658d90608700d78d4a366bebd68861cf4b6f74ff...
+PQC Signature Verification: True
+Host Execution Time: 43.72 ms
+
+STDERR:
+OpenBLAS WARNING - could not determine the L2 cache size on this system, assuming 256k

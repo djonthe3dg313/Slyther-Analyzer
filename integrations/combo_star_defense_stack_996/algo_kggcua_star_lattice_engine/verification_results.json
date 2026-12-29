@@ -1,0 +1,293 @@
+{
+  "report": {
+    "engine": "KGGCUA Star Lattice Engine (18D x 18G x 12T F# CCW Adonis)",
+    "harmonic_carrier": {
+      "fundamental": "F#4",
+      "frequency_hz": 369.9944227116344,
+      "overtone_rings": [
+        "Ring 0: 369.9944 Hz (1x)",
+        "Ring 1: 739.9888 Hz (2x)",
+        "Ring 2: 1109.9833 Hz (3x)"
+      ]
+    },
+    "sweep_geometry": "SOUTH_EAST (315.0\u00b0) -> COUNTER-CLOCKWISE (+45.0\u00b0) -> EAST (360.0\u00b0 / 0.0\u00b0)",
+    "tensor_shape": [
+      18,
+      18,
+      12
+    ],
+    "total_spatiotemporal_cells": 3888,
+    "uncorrected_fidelity": 0.99749415,
+    "stabilized_fidelity": 1.0,
+    "residual_fluctuation": 4.44e-16,
+    "max_unitarity_error": 2.22e-16,
+    "total_cascade_ns": 2160.0,
+    "total_budget_ns": 2500.0,
+    "all_timings_passed": true,
+    "gate_ccw_schedule": [
+      {
+        "gate_id": 0,
+        "sector": "F#_SE_ORIGIN_315DEG",
+        "harmonic_note": "F#_overtone_1x (369.9944 Hz)",
+        "azimuth_ccw_deg": 315.0,
+        "coupled_dims": [
+          0,
+          7
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 120.0,
+        "cumulative_deadline_ns": 138.889,
+        "timing_pass": true
+      },
+      {
+        "gate_id": 1,
+        "sector": "F#_CCW_RING0_RAY1",
+        "harmonic_note": "F#_overtone_1x (369.9944 Hz)",
+        "azimuth_ccw_deg": 317.647,
+        "coupled_dims": [
+          1,
+          9
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 240.0,
+        "cumulative_deadline_ns": 277.778,
+        "timing_pass": true
+      },
+      {
+        "gate_id": 2,
+        "sector": "F#_CCW_RING0_RAY2",
+        "harmonic_note": "F#_overtone_1x (369.9944 Hz)",
+        "azimuth_ccw_deg": 320.294,
+        "coupled_dims": [
+          2,
+          9
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 360.0,
+        "cumulative_deadline_ns": 416.667,
+        "timing_pass": true
+      },
+      {
+        "gate_id": 3,
+        "sector": "F#_CCW_RING0_RAY3",
+        "harmonic_note": "F#_overtone_1x (369.9944 Hz)",
+        "azimuth_ccw_deg": 322.941,
+        "coupled_dims": [
+          3,
+          11
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 480.0,
+        "cumulative_deadline_ns": 555.556,
+        "timing_pass": true
+      },
+      {
+        "gate_id": 4,
+        "sector": "F#_CCW_RING0_RAY4",
+        "harmonic_note": "F#_overtone_1x (369.9944 Hz)",
+        "azimuth_ccw_deg": 325.588,
+        "coupled_dims": [
+          4,
+          11
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 600.0,
+        "cumulative_deadline_ns": 694.444,
+        "timing_pass": true
+      },
+      {
+        "gate_id": 5,
+        "sector": "F#_CCW_RING0_RAY5",
+        "harmonic_note": "F#_overtone_1x (369.9944 Hz)",
+        "azimuth_ccw_deg": 328.235,
+        "coupled_dims": [
+          5,
+          13
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 720.0,
+        "cumulative_deadline_ns": 833.333,
+        "timing_pass": true
+      },
+      {
+        "gate_id": 6,
+        "sector": "F#_CCW_RING1_RAY0",
+        "harmonic_note": "F#_overtone_2x (739.9888 Hz)",
+        "azimuth_ccw_deg": 330.882,
+        "coupled_dims": [
+          6,
+          13
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 840.0,
+        "cumulative_deadline_ns": 972.222,
+        "timing_pass": true
+      },
+      {
+        "gate_id": 7,
+        "sector": "F#_CCW_RING1_RAY1",
+        "harmonic_note": "F#_overtone_2x (739.9888 Hz)",
+        "azimuth_ccw_deg": 333.529,
+        "coupled_dims": [
+          7,
+          15
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 960.0,
+        "cumulative_deadline_ns": 1111.111,
+        "timing_pass": true
+      },
+      {
+        "gate_id": 8,
+        "sector": "F#_CCW_RING1_RAY2",
+        "harmonic_note": "F#_overtone_2x (739.9888 Hz)",
+        "azimuth_ccw_deg": 336.176,
+        "coupled_dims": [
+          8,
+          15
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 1080.0,
+        "cumulative_deadline_ns": 1250.0,
+        "timing_pass": true
+      },
+      {
+        "gate_id": 9,
+        "sector": "F#_CCW_RING1_RAY3",
+        "harmonic_note": "F#_overtone_2x (739.9888 Hz)",
+        "azimuth_ccw_deg": 338.824,
+        "coupled_dims": [
+          9,
+          17
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 1200.0,
+        "cumulative_deadline_ns": 1388.889,
+        "timing_pass": true
+      },
+      {
+        "gate_id": 10,
+        "sector": "F#_CCW_RING1_RAY4",
+        "harmonic_note": "F#_overtone_2x (739.9888 Hz)",
+        "azimuth_ccw_deg": 341.471,
+        "coupled_dims": [
+          10,
+          17
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 1320.0,
+        "cumulative_deadline_ns": 1527.778,
+        "timing_pass": true
+      },
+      {
+        "gate_id": 11,
+        "sector": "F#_CCW_RING1_RAY5",
+        "harmonic_note": "F#_overtone_2x (739.9888 Hz)",
+        "azimuth_ccw_deg": 344.118,
+        "coupled_dims": [
+          11,
+          1
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 1440.0,
+        "cumulative_deadline_ns": 1666.667,
+        "timing_pass": true
+      },
+      {
+        "gate_id": 12,
+        "sector": "F#_CCW_RING2_RAY0",
+        "harmonic_note": "F#_overtone_3x (1109.9833 Hz)",
+        "azimuth_ccw_deg": 346.765,
+        "coupled_dims": [
+          12,
+          1
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 1560.0,
+        "cumulative_deadline_ns": 1805.556,
+        "timing_pass": true
+      },
+      {
+        "gate_id": 13,
+        "sector": "F#_CCW_RING2_RAY1",
+        "harmonic_note": "F#_overtone_3x (1109.9833 Hz)",
+        "azimuth_ccw_deg": 349.412,
+        "coupled_dims": [
+          13,
+          3
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 1680.0,
+        "cumulative_deadline_ns": 1944.444,
+        "timing_pass": true
+      },
+      {
+        "gate_id": 14,
+        "sector": "F#_CCW_RING2_RAY2",
+        "harmonic_note": "F#_overtone_3x (1109.9833 Hz)",
+        "azimuth_ccw_deg": 352.059,
+        "coupled_dims": [
+          14,
+          3
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 1800.0,
+        "cumulative_deadline_ns": 2083.333,
+        "timing_pass": true
+      },
+      {
+        "gate_id": 15,
+        "sector": "F#_CCW_RING2_RAY3",
+        "harmonic_note": "F#_overtone_3x (1109.9833 Hz)",
+        "azimuth_ccw_deg": 354.706,
+        "coupled_dims": [
+          15,
+          5
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 1920.0,
+        "cumulative_deadline_ns": 2222.222,
+        "timing_pass": true
+      },
+      {
+        "gate_id": 16,
+        "sector": "F#_CCW_RING2_RAY4",
+        "harmonic_note": "F#_overtone_3x (1109.9833 Hz)",
+        "azimuth_ccw_deg": 357.353,
+        "coupled_dims": [
+          16,
+          5
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 2040.0,
+        "cumulative_deadline_ns": 2361.111,
+        "timing_pass": true
+      },
+      {
+        "gate_id": 17,
+        "sector": "F#_EAST_TERMINUS_360DEG",
+        "harmonic_note": "F#_overtone_3x (1109.9833 Hz)",
+        "azimuth_ccw_deg": 360.0,
+        "coupled_dims": [
+          17,
+          7
+        ],
+        "gate_active_ns": 120.0,
+        "cumulative_ns": 2160.0,
+        "cumulative_deadline_ns": 2500.0,
+        "timing_pass": true
+      }
+    ],
+    "wal_merkle_digest": "f4b7aa1fc1f349b34b8153e34273d42001ab69f2c8bebbba48edf508bd8c6f28"
+  },
+  "signature": {
+    "algorithm": "NIST FIPS 204 ML-DSA-65",
+    "key_id": "kggcua-star-sovereign-signer",
+    "public_key_hash": "441b41dcb04fce8da9bf0568ea0fd84b",
+    "message_hash": "a0d4208abffcba9132155bf7c0e8f3a2ab65e043216e4a0b1117103da1b1b16a",
+    "signature": "9b5c7e6bbffeff642feaeca1658d90608700d78d4a366bebd68861cf4b6f74ff0000000000000000000000000000000000000000000000000000000000000000",
+    "verified": true
+  },
+  "verified": true,
+  "host_execution_time_ms": 43.72
+}

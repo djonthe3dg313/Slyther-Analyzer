@@ -59,6 +59,16 @@ network interfaces into a transaction-processing service.
 | `combo_dual_core_stack_perfect100/` | Dual-core pipeline (Lotus PQC 6-layer 31-gate + QLNN Adonis hashing/signing). |
 | `combo_triple_eigensolver_perfect100/` | Triple eigensolver pipeline (Lotus PQC + VPLE + QLNN Adonis). |
 | `combo_triple_sovereign_stack_perfect100/` | Triple sovereign pipeline (HMAE + Lotus PQC + QLNN Adonis). |
+| `algo_lotus_pqc_6layer_31gate_engine/` | Lotus PQC 6-layer 31-gate engine, ML-DSA-87 core, and benchmark harness. |
+| `algo_qae_variational_option_pricer/` | QAE variational option pricer engine and benchmark results. |
+| `algo_qaoa_zeno_lattice/` | QAOA Zeno lattice engine and benchmark results. |
+| `algo_qec_surface_braid_syndrome/` | QEC surface braid syndrome engine and benchmark results. |
+| `combo_quad_sovereign_defense/` | Quad sovereign defense engine and benchmark results. |
+| `combo_star_defense_stack_996/` | Star defense stack 996 pipeline (`pipeline_runner.py`, KGGCUA star lattice, Lotus PQC, QLNN Adonis). |
+| `dilithium_mldsa_signature_engine/` | Dilithium / ML-DSA signature engine and tests. |
+| `kangarootwelve_parallel_hash_engine/` | KangarooTwelve parallel hash engine and tests. |
+| `lms_hss_hash_signature_engine/` | LMS/HSS hash-based signature engine and tests. |
+| `sovereign_stack_v7_certified/` | Sovereign Stack v7 Certified (C++23 harness, Go gateway, Python spectral, Rust `no_std`). |
 
 Each bundle retains its internal file layout and documentation. The two SQBTC
 stack versions are intentionally not merged because their interfaces and

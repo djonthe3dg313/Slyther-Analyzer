@@ -1,0 +1,16 @@
+{
+  "stack": "sovereign_stack_v7",
+  "mode": "ZeroShmPureUserspace",
+  "linked_artifacts": [
+    {"path":"engines/cpp23/harness_v7.cpp","verified":true,"invariant_ok":true,"bytes":15871,"sha512":"4141cf277ad3427c3f629a87edd3c0437e5c241587cc946ed2fdf1ce7cf3885ad271d64662f19b5002aadc63f4175b57fdd1c8c5774387e80be356fd00f7c91e","elapsed_us":1664.6260},
+    {"path":"engines/rust_no_std/lib.rs","verified":true,"invariant_ok":true,"bytes":617,"sha512":"11b3aade0a057b36200cc35d2844b34ed8e029505efe23c3832a7656f2e54ee26e98048b5e7f45b43c66075ea3a2c7a024050122a1adaa090473fce39c0cfc37","elapsed_us":213.9130},
+    {"path":"engines/go_gateway/indexer.go","verified":true,"invariant_ok":true,"bytes":2064,"sha512":"f197db290848573621ea3b053071aa8617c656fdd15e917c9a0fe78245d37d049f727499a1e4a74b135863265bbc941b5176a72360b9b10c328930069940dd6d","elapsed_us":652.1600},
+    {"path":"engines/python_spectral/basis_check.py","verified":true,"invariant_ok":true,"bytes":475,"sha512":"7f084d437d91cb91f2b974e785eade4d9ebd4b17b65f0d1a42d0d2b40b69b2ed14654988a73df54cef795773102b07ca5d3af64d5395647b8ac0fe4673155011","elapsed_us":204.7810},
+    {"path":"index/benchmark_v7.json","verified":true,"invariant_ok":true,"bytes":858,"sha512":"b3df97dc81ea03a4dffb3249cd5d26bb085861aa821900c5c6b91e6427a16d6109dc8a4ba518c868012a7d7901056f4ddaf8bacbabdd51f82a22e303f6015d25","elapsed_us":213.2640},
+    {"path":"trees/file_tree.txt","verified":true,"invariant_ok":true,"bytes":852,"sha512":"13bd1d0cee36002ba4cca889a11cb61f37f2e2e19878791d820dfc88bb0d8046706faf2d2a7892413adf777973f352573a1ba03ac71a5e2a5157c9eea24d0622","elapsed_us":203.7930},
+    {"path":"docs/whitepaper_v7.md","verified":true,"invariant_ok":true,"bytes":663,"sha512":"cea0574025218dd0d5a520cf1a828b756911a5fe4d802e5b9f824ce0cab639774cb9f3644555d255d79616919c90e324a592235055cf85a2e5f5f3615e17ad64","elapsed_us":201.4940}
+  ],
+  "merkle_root_sha512": "7d4969710fe03485e4e0295f168ec1ea06857625e66b6d237a279685ea691945fb8216b503562d2674ac9d4ef87f9ba6efe6eb695236e85500f2ba5a623b1e35",
+  "verified": true,
+  "invariant_ok": true
+}

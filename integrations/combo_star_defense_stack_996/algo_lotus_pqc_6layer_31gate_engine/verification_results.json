@@ -1,0 +1,14 @@
+{
+  "engine": "6-Layer 31-Gate Lotus-Braid 8^2 Qubit PQC Split-Timing Engine",
+  "qubit_architecture": "64-Qubit (8^2) Partitioned Lane Tensor",
+  "gate_count": 31,
+  "cascade_latency_us": 476.4,
+  "mldsa87_sign_latency_us": 16.37,
+  "mldsa87_verify_latency_us": 3.64,
+  "total_pipeline_latency_us": 496.41,
+  "throughput_ops_sec": 2014.5,
+  "roundtrip_exact": false,
+  "split_timing_pass": true,
+  "pqc_signature_verified": true,
+  "status": "FAIL"
+}

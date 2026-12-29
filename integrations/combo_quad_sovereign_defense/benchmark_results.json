@@ -1,0 +1,22 @@
+{
+  "slug": "combo_quad_sovereign_defense",
+  "name": "Quad Sovereign Defense & Telemetry Stack",
+  "type": "Composite Stack",
+  "components": [
+    "Lotus PQC",
+    "KGGCUA Star Lattice",
+    "QLNN Adonis",
+    "HMAE Telemetry"
+  ],
+  "total_ops": 50000,
+  "duration_sec": 0.991999835999998,
+  "throughput_ops_sec": 50403.23413924446,
+  "invariant_violations": 0,
+  "min_us": 13.669,
+  "mean_us": 119.9876127,
+  "p50_us": 14.311,
+  "p95_us": 32.321,
+  "p99_us": 44.93959000000012,
+  "max_us": 313725.252,
+  "verification_status": "VERIFIED - PERFECT 100% (0 INVARIANT DRIFT)"
+}

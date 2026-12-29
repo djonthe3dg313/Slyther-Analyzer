@@ -1,0 +1,20 @@
+{
+  "slug": "algo_qae_variational_option_pricer",
+  "name": "Variational Option & Risk Pricer (QAE-VORP)",
+  "type": "Quantum Algorithm",
+  "components": [
+    "QAE Grover Iterates",
+    "VPLE Gradient Normalizer"
+  ],
+  "total_ops": 50000,
+  "duration_sec": 1.0103626189999986,
+  "throughput_ops_sec": 49487.1831753705,
+  "invariant_violations": 0,
+  "min_us": 13.671,
+  "mean_us": 165.3101157,
+  "p50_us": 14.343,
+  "p95_us": 31.67719999999998,
+  "p99_us": 46.29258000000012,
+  "max_us": 436344.583,
+  "verification_status": "VERIFIED - PERFECT 100% (0 INVARIANT DRIFT)"
+}

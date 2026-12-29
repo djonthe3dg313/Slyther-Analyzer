@@ -1,0 +1,4 @@
+id=64Q_31G_Split_Cascade verified=1 ok=1 max_residual=1.116e-15 mean_us=4.9290 max_us=217.4300
+id=18D_Cayley_ZeroShm verified=1 ok=1 max_residual=2.220e-16 mean_us=3.4447 max_us=20.7930
+id=SHA512_Merkle_Chain verified=1 ok=1 max_residual=0.000e+00 mean_us=5.6625 max_us=335.5260
+id=PQC_Envelope_Reconciled verified=1 ok=1 max_residual=0.000e+00 mean_us=21.8778 max_us=39.0720

@@ -1,0 +1,20 @@
+{
+  "slug": "algo_qec_surface_braid_syndrome",
+  "name": "Surface Code Braid Syndrome Decoder (QEC-SBSD)",
+  "type": "Quantum Algorithm",
+  "components": [
+    "Surface Code Stabilizer Grid",
+    "Lotus-Braid Gate Cascade"
+  ],
+  "total_ops": 50000,
+  "duration_sec": 1.1360726329999977,
+  "throughput_ops_sec": 44011.27053643242,
+  "invariant_violations": 0,
+  "min_us": 13.709,
+  "mean_us": 209.67517468000003,
+  "p50_us": 22.441,
+  "p95_us": 32.64214999999999,
+  "p99_us": 53.19317000000003,
+  "max_us": 391100.375,
+  "verification_status": "VERIFIED - PERFECT 100% (0 INVARIANT DRIFT)"
+}

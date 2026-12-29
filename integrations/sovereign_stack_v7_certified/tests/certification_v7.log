@@ -1,0 +1,8 @@
+artifact=engines/cpp23/harness_v7.cpp verified=1 invariant_ok=1 bytes=15871 sha512_prefix=4141cf277ad3427c elapsed_us=1664.6260
+artifact=engines/rust_no_std/lib.rs verified=1 invariant_ok=1 bytes=617 sha512_prefix=11b3aade0a057b36 elapsed_us=213.9130
+artifact=engines/go_gateway/indexer.go verified=1 invariant_ok=1 bytes=2064 sha512_prefix=f197db2908485736 elapsed_us=652.1600
+artifact=engines/python_spectral/basis_check.py verified=1 invariant_ok=1 bytes=475 sha512_prefix=7f084d437d91cb91 elapsed_us=204.7810
+artifact=index/benchmark_v7.json verified=1 invariant_ok=1 bytes=858 sha512_prefix=b3df97dc81ea03a4 elapsed_us=213.2640
+artifact=trees/file_tree.txt verified=1 invariant_ok=1 bytes=852 sha512_prefix=13bd1d0cee36002b elapsed_us=203.7930
+artifact=docs/whitepaper_v7.md verified=1 invariant_ok=1 bytes=663 sha512_prefix=cea0574025218dd0 elapsed_us=201.4940
+linked_count=7 all_verified=1 all_ok=1 merkle_root_sha512=7d4969710fe03485e4e0295f168ec1ea06857625e66b6d237a279685ea691945fb8216b503562d2674ac9d4ef87f9ba6efe6eb695236e85500f2ba5a623b1e35
