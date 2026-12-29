@@ -1,16 +1,133 @@
-"""Post-quantum hybrid combiners and canonical transcripts."""
+"""Post-quantum hybrid combiners, canonical transcripts, and live FIPS 204/205 signatures."""
 
 from __future__ import annotations
 
 import ctypes
 import hashlib
 import struct
+from pathlib import Path
 
 from slyther_crypto._native import NATIVE_LIB, as_u8_ptr
 from slyther_crypto.kdf import hkdf_sha512
 
 DUAL_KEM_DOMAIN = b"SLYTHER_PQC_DUAL_KEM_MLKEM1024_HQC256_V1"
 DUAL_SIG_DOMAIN = b"SLYTHER_PQC_HYBRID_SIG_MLDSA87_SLHDSA_V1"
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_DEFAULT_PQC_LIB = _REPO_ROOT / "native" / "slyther_pqc" / "target" / "release" / "libslyther_pqc.so"
+
+
+def _load_pqc_lib() -> ctypes.CDLL | None:
+    if not _DEFAULT_PQC_LIB.exists():
+        return None
+    lib = ctypes.CDLL(str(_DEFAULT_PQC_LIB))
+    u8_ptr = ctypes.POINTER(ctypes.c_uint8)
+
+    for fn in (
+        "spqc_mldsa87_pk_len",
+        "spqc_mldsa87_sk_len",
+        "spqc_mldsa87_sig_len",
+        "spqc_slhdsa_pk_len",
+        "spqc_slhdsa_sk_len",
+        "spqc_slhdsa_sig_len",
+    ):
+        getattr(lib, fn).argtypes = []
+        getattr(lib, fn).restype = ctypes.c_size_t
+
+    for fn in ("spqc_mldsa87_keygen", "spqc_slhdsa_keygen"):
+        getattr(lib, fn).argtypes = [u8_ptr, u8_ptr]
+        getattr(lib, fn).restype = ctypes.c_int
+
+    for fn in ("spqc_mldsa87_sign", "spqc_slhdsa_sign"):
+        getattr(lib, fn).argtypes = [u8_ptr, u8_ptr, ctypes.c_size_t, u8_ptr]
+        getattr(lib, fn).restype = ctypes.c_int
+
+    for fn in ("spqc_mldsa87_verify", "spqc_slhdsa_verify"):
+        getattr(lib, fn).argtypes = [u8_ptr, u8_ptr, ctypes.c_size_t, u8_ptr, ctypes.c_size_t]
+        getattr(lib, fn).restype = ctypes.c_int
+
+    return lib
+
+
+PQC_LIB: ctypes.CDLL | None = _load_pqc_lib()
+
+
+def pqc_backend_available() -> bool:
+    return PQC_LIB is not None
+
+
+class MLDSA87:
+    """Live FIPS 204 ML-DSA-87 (Category 5) signer backed by Rust fips204."""
+
+    @staticmethod
+    def keypair() -> tuple[bytes, bytes]:
+        if PQC_LIB is None:
+            raise RuntimeError("libslyther_pqc.so not built; run cargo build --release in native/slyther_pqc")
+        pk_len = PQC_LIB.spqc_mldsa87_pk_len()
+        sk_len = PQC_LIB.spqc_mldsa87_sk_len()
+        pk_buf = (ctypes.c_uint8 * pk_len)()
+        sk_buf = (ctypes.c_uint8 * sk_len)()
+        if PQC_LIB.spqc_mldsa87_keygen(pk_buf, sk_buf) != 0:
+            raise RuntimeError("ML-DSA-87 keygen failed")
+        return bytes(pk_buf), bytes(sk_buf)
+
+    @staticmethod
+    def sign(sk: bytes, message: bytes) -> bytes:
+        if PQC_LIB is None:
+            raise RuntimeError("libslyther_pqc.so not built")
+        sig_len = PQC_LIB.spqc_mldsa87_sig_len()
+        _sk, sk_ptr = as_u8_ptr(sk)
+        _m, m_ptr = as_u8_ptr(message)
+        sig_buf = (ctypes.c_uint8 * sig_len)()
+        if PQC_LIB.spqc_mldsa87_sign(sk_ptr, m_ptr, len(message), sig_buf) != 0:
+            raise RuntimeError("ML-DSA-87 sign failed")
+        return bytes(sig_buf)
+
+    @staticmethod
+    def verify(pk: bytes, message: bytes, signature: bytes) -> bool:
+        if PQC_LIB is None:
+            raise RuntimeError("libslyther_pqc.so not built")
+        _pk, pk_ptr = as_u8_ptr(pk)
+        _m, m_ptr = as_u8_ptr(message)
+        _s, s_ptr = as_u8_ptr(signature)
+        return PQC_LIB.spqc_mldsa87_verify(pk_ptr, m_ptr, len(message), s_ptr, len(signature)) == 1
+
+
+class SLHDSA:
+    """Live FIPS 205 SLH-DSA-SHAKE-256f (SPHINCS+) signer backed by Rust fips205."""
+
+    @staticmethod
+    def keypair() -> tuple[bytes, bytes]:
+        if PQC_LIB is None:
+            raise RuntimeError("libslyther_pqc.so not built; run cargo build --release in native/slyther_pqc")
+        pk_len = PQC_LIB.spqc_slhdsa_pk_len()
+        sk_len = PQC_LIB.spqc_slhdsa_sk_len()
+        pk_buf = (ctypes.c_uint8 * pk_len)()
+        sk_buf = (ctypes.c_uint8 * sk_len)()
+        if PQC_LIB.spqc_slhdsa_keygen(pk_buf, sk_buf) != 0:
+            raise RuntimeError("SLH-DSA keygen failed")
+        return bytes(pk_buf), bytes(sk_buf)
+
+    @staticmethod
+    def sign(sk: bytes, message: bytes) -> bytes:
+        if PQC_LIB is None:
+            raise RuntimeError("libslyther_pqc.so not built")
+        sig_len = PQC_LIB.spqc_slhdsa_sig_len()
+        _sk, sk_ptr = as_u8_ptr(sk)
+        _m, m_ptr = as_u8_ptr(message)
+        sig_buf = (ctypes.c_uint8 * sig_len)()
+        if PQC_LIB.spqc_slhdsa_sign(sk_ptr, m_ptr, len(message), sig_buf) != 0:
+            raise RuntimeError("SLH-DSA sign failed")
+        return bytes(sig_buf)
+
+    @staticmethod
+    def verify(pk: bytes, message: bytes, signature: bytes) -> bool:
+        if PQC_LIB is None:
+            raise RuntimeError("libslyther_pqc.so not built")
+        _pk, pk_ptr = as_u8_ptr(pk)
+        _m, m_ptr = as_u8_ptr(message)
+        _s, s_ptr = as_u8_ptr(signature)
+        return PQC_LIB.spqc_slhdsa_verify(pk_ptr, m_ptr, len(message), s_ptr, len(signature)) == 1
 
 
 def combine_dual_kem_secrets(

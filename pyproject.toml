@@ -39,6 +39,7 @@ dev = [
     "twine>=6.0",
 ]
 mcp = ["mcp>=1.0,<2"]
+crypto = ["cryptography>=42.0"]
 
 [project.scripts]
 slyther-analyzer = "slyther_analyzer.cli:main"

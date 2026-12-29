@@ -27,8 +27,12 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install flake8 pytest
-        pip install -e ".[mcp]"
+        pip install -e ".[mcp,crypto]"
         if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+    - name: Build native crypto & PQC libraries
+      run: |
+        make -C native/slyther_crypto
+        cargo build --release --manifest-path native/slyther_pqc/Cargo.toml
     - name: Lint with flake8
       run: |
         # stop the build if there are Python syntax errors or undefined names

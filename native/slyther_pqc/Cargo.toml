@@ -1,0 +1,12 @@
+[package]
+name = "slyther_pqc"
+version = "1.0.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+fips204 = "0.4.6"
+fips205 = "0.4.1"
+rand_core = { version = "0.6.4", features = ["getrandom"] }

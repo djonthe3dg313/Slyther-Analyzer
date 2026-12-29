@@ -98,3 +98,74 @@ def test_signers() -> None:
     ec_sig = ec.sign(b"evm-msg")
     assert sc.Secp256k1Signer.verify(ec.public_key_bytes, b"evm-msg", ec_sig)
     assert not sc.Secp256k1Signer.verify(ec.public_key_bytes, b"tampered", ec_sig)
+
+
+def test_live_rust_mldsa87_and_slhdsa() -> None:
+    assert sc.pqc_backend_available()
+    msg = b"slyther-live-pqc-payload"
+
+    pk_m, sk_m = sc.MLDSA87.keypair()
+    sig_m = sc.MLDSA87.sign(sk_m, msg)
+    assert sc.MLDSA87.verify(pk_m, msg, sig_m)
+    assert not sc.MLDSA87.verify(pk_m, b"tampered", sig_m)
+
+    pk_s, sk_s = sc.SLHDSA.keypair()
+    sig_s = sc.SLHDSA.sign(sk_s, msg)
+    assert sc.SLHDSA.verify(pk_s, msg, sig_s)
+    assert not sc.SLHDSA.verify(pk_s, b"tampered", sig_s)
+
+
+def test_hashes_stateful_sigs_and_pqc_engines() -> None:
+    ascon = sc.hashes.AsconEngine()
+    assert len(ascon.hash(b"hello", 32)) == 32
+    ct, tag = ascon.encrypt(b"k" * 16, b"n" * 16, b"ad", b"secret")
+    assert ascon.decrypt(b"k" * 16, b"n" * 16, b"ad", ct, tag) == b"secret"
+
+    k12 = sc.hashes.KangarooTwelveEngine(b"domain")
+    assert len(k12.hash(b"x" * 10000, 32)) == 32
+
+    rp = sc.hashes.RescuePrimeEngine()
+    assert len(rp.hash_elements([1, 2, 3, 4])) == 2
+
+    lms = sc.stateful_sigs.LMSHSSEngine(height=3)
+    lms_root, lms_sk = lms.generate_keypair()
+    lms_sig = lms.sign(lms_sk, b"msg1")
+    assert lms.verify(lms_root, b"msg1", lms_sig)
+
+    xmss = sc.stateful_sigs.XMSSEngine(tree_height=3)
+    xmss_pk, xmss_sk = xmss.generate_keypair()
+    xmss_sig = xmss.sign(xmss_sk, b"msg2")
+    assert xmss.verify(xmss_pk, b"msg2", xmss_sig)
+
+    kem = sc.pqc_engines.MLKEMKyberEngine("ML-KEM-1024")
+    kem_pk, kem_sk = kem.generate_keypair()
+    kem_ct, _ = kem.encapsulate(kem_pk)
+    assert len(kem.decapsulate(kem_sk, kem_ct)) == 32
+
+    ntru = sc.pqc_engines.NTRULatticeEngine()
+    ntru_pk, _ = ntru.generate_keypair()
+    assert len(ntru.encapsulate(ntru_pk)[1]) == 32
+
+    mayo = sc.pqc_engines.MAYOMultivariateEngine()
+    mayo_pk, mayo_sk = mayo.generate_keypair()
+    assert mayo.verify(mayo_pk, b"m", mayo.sign(mayo_sk, b"m"))
+
+    sqi = sc.pqc_engines.SQIsignIsogenyEngine()
+    sqi_pk, sqi_sk = sqi.generate_keypair()
+    assert sqi.verify(sqi_pk, b"m", sqi.sign(sqi_sk, b"m"))
+
+
+def test_audit_cryptographic_attestation(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+    from slyther_analyzer.logging import audit, verify_audit_record
+
+    pk_m, sk_m = sc.MLDSA87.keypair()
+    monkeypatch.setenv("SLYTHER_AUDIT_SIGNING_KEY", "test-audit-secret")
+    monkeypatch.setenv("SLYTHER_AUDIT_MLDSA87_SK_HEX", sk_m.hex())
+
+    log_path = tmp_path / "attested-audit.jsonl"
+    rec = audit("cli.scan", "success", target="contracts", findings=0, log_file=log_path)
+    assert "attestation" in rec
+    assert verify_audit_record(rec, signing_key="test-audit-secret", mldsa87_pk_hex=pk_m.hex())
+
+    tampered = dict(rec, findings=99)
+    assert not verify_audit_record(tampered, signing_key="test-audit-secret", mldsa87_pk_hex=pk_m.hex())

@@ -1,5 +1,6 @@
 """Benchmark-driven cryptographic library for slyther-analyzer."""
 
+from slyther_crypto import hashes, pqc_engines, stateful_sigs
 from slyther_crypto._native import backend_name
 from slyther_crypto.aead import decrypt, encrypt, generate_key
 from slyther_crypto.benchmarks import (
@@ -9,13 +10,21 @@ from slyther_crypto.benchmarks import (
     recommend_suite,
 )
 from slyther_crypto.kdf import hkdf_sha256, hkdf_sha512, hmac_sha512, verify_hmac_sha512
-from slyther_crypto.pqc import build_hybrid_dual_sig_transcript, combine_dual_kem_secrets
+from slyther_crypto.pqc import (
+    MLDSA87,
+    SLHDSA,
+    build_hybrid_dual_sig_transcript,
+    combine_dual_kem_secrets,
+    pqc_backend_available,
+)
 from slyther_crypto.signing import Ed25519Signer, Secp256k1Signer
 
 __all__ = [
     "BENCHMARK_SUMMARY",
     "CryptoSuite",
     "Ed25519Signer",
+    "MLDSA87",
+    "SLHDSA",
     "Secp256k1Signer",
     "backend_name",
     "build_hybrid_dual_sig_transcript",
@@ -23,10 +32,14 @@ __all__ = [
     "decrypt",
     "encrypt",
     "generate_key",
+    "hashes",
     "hkdf_sha256",
     "hkdf_sha512",
     "hmac_sha512",
     "load_signing_benchmarks",
+    "pqc_backend_available",
+    "pqc_engines",
     "recommend_suite",
+    "stateful_sigs",
     "verify_hmac_sha512",
 ]

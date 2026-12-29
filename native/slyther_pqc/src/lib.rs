@@ -1,0 +1,208 @@
+use fips204::ml_dsa_87::{self, PK_LEN as MLDSA_PK_LEN, SIG_LEN as MLDSA_SIG_LEN, SK_LEN as MLDSA_SK_LEN};
+use fips204::traits::{SerDes as Pqc204SerDes, Signer as Pqc204Signer, Verifier as Pqc204Verifier};
+use fips205::slh_dsa_shake_256f::{
+    self as slh256f, PK_LEN as SLH_PK_LEN, SIG_LEN as SLH_SIG_LEN, SK_LEN as SLH_SK_LEN,
+};
+use fips205::traits::{SerDes as Pqc205SerDes, Signer as Pqc205Signer, Verifier as Pqc205Verifier};
+use rand_core::OsRng;
+use std::slice;
+
+#[no_mangle]
+pub extern "C" fn spqc_mldsa87_pk_len() -> usize {
+    MLDSA_PK_LEN
+}
+
+#[no_mangle]
+pub extern "C" fn spqc_mldsa87_sk_len() -> usize {
+    MLDSA_SK_LEN
+}
+
+#[no_mangle]
+pub extern "C" fn spqc_mldsa87_sig_len() -> usize {
+    MLDSA_SIG_LEN
+}
+
+#[no_mangle]
+pub extern "C" fn spqc_mldsa87_keygen(pk_out: *mut u8, sk_out: *mut u8) -> i32 {
+    if pk_out.is_null() || sk_out.is_null() {
+        return -1;
+    }
+    let Ok((pk, sk)) = ml_dsa_87::try_keygen_with_rng(&mut OsRng) else {
+        return -1;
+    };
+    let pk_bytes = pk.into_bytes();
+    let sk_bytes = sk.into_bytes();
+    unsafe {
+        std::ptr::copy_nonoverlapping(pk_bytes.as_ptr(), pk_out, MLDSA_PK_LEN);
+        std::ptr::copy_nonoverlapping(sk_bytes.as_ptr(), sk_out, MLDSA_SK_LEN);
+    }
+    0
+}
+
+#[no_mangle]
+pub extern "C" fn spqc_mldsa87_sign(
+    sk_ptr: *const u8,
+    msg_ptr: *const u8,
+    msg_len: usize,
+    sig_out: *mut u8,
+) -> i32 {
+    if sk_ptr.is_null() || sig_out.is_null() || (msg_len > 0 && msg_ptr.is_null()) {
+        return -1;
+    }
+    let sk_slice = unsafe { slice::from_raw_parts(sk_ptr, MLDSA_SK_LEN) };
+    let Ok(sk_arr): Result<[u8; MLDSA_SK_LEN], _> = sk_slice.try_into() else {
+        return -1;
+    };
+    let Ok(sk) = ml_dsa_87::PrivateKey::try_from_bytes(sk_arr) else {
+        return -1;
+    };
+    let msg = if msg_len == 0 {
+        &[]
+    } else {
+        unsafe { slice::from_raw_parts(msg_ptr, msg_len) }
+    };
+    let Ok(sig) = sk.try_sign_with_rng(&mut OsRng, msg, b"") else {
+        return -1;
+    };
+    unsafe {
+        std::ptr::copy_nonoverlapping(sig.as_ptr(), sig_out, MLDSA_SIG_LEN);
+    }
+    0
+}
+
+#[no_mangle]
+pub extern "C" fn spqc_mldsa87_verify(
+    pk_ptr: *const u8,
+    msg_ptr: *const u8,
+    msg_len: usize,
+    sig_ptr: *const u8,
+    sig_len: usize,
+) -> i32 {
+    if pk_ptr.is_null() || sig_ptr.is_null() || (msg_len > 0 && msg_ptr.is_null()) {
+        return -1;
+    }
+    if sig_len != MLDSA_SIG_LEN {
+        return 0;
+    }
+    let pk_slice = unsafe { slice::from_raw_parts(pk_ptr, MLDSA_PK_LEN) };
+    let Ok(pk_arr): Result<[u8; MLDSA_PK_LEN], _> = pk_slice.try_into() else {
+        return -1;
+    };
+    let Ok(pk) = ml_dsa_87::PublicKey::try_from_bytes(pk_arr) else {
+        return -1;
+    };
+    let sig_slice = unsafe { slice::from_raw_parts(sig_ptr, MLDSA_SIG_LEN) };
+    let Ok(sig_arr): Result<[u8; MLDSA_SIG_LEN], _> = sig_slice.try_into() else {
+        return 0;
+    };
+    let msg = if msg_len == 0 {
+        &[]
+    } else {
+        unsafe { slice::from_raw_parts(msg_ptr, msg_len) }
+    };
+    if pk.verify(msg, &sig_arr, b"") {
+        1
+    } else {
+        0
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn spqc_slhdsa_pk_len() -> usize {
+    SLH_PK_LEN
+}
+
+#[no_mangle]
+pub extern "C" fn spqc_slhdsa_sk_len() -> usize {
+    SLH_SK_LEN
+}
+
+#[no_mangle]
+pub extern "C" fn spqc_slhdsa_sig_len() -> usize {
+    SLH_SIG_LEN
+}
+
+#[no_mangle]
+pub extern "C" fn spqc_slhdsa_keygen(pk_out: *mut u8, sk_out: *mut u8) -> i32 {
+    if pk_out.is_null() || sk_out.is_null() {
+        return -1;
+    }
+    let Ok((pk, sk)) = slh256f::try_keygen_with_rng(&mut OsRng) else {
+        return -1;
+    };
+    let pk_bytes = pk.into_bytes();
+    let sk_bytes = sk.into_bytes();
+    unsafe {
+        std::ptr::copy_nonoverlapping(pk_bytes.as_ptr(), pk_out, SLH_PK_LEN);
+        std::ptr::copy_nonoverlapping(sk_bytes.as_ptr(), sk_out, SLH_SK_LEN);
+    }
+    0
+}
+
+#[no_mangle]
+pub extern "C" fn spqc_slhdsa_sign(
+    sk_ptr: *const u8,
+    msg_ptr: *const u8,
+    msg_len: usize,
+    sig_out: *mut u8,
+) -> i32 {
+    if sk_ptr.is_null() || sig_out.is_null() || (msg_len > 0 && msg_ptr.is_null()) {
+        return -1;
+    }
+    let sk_slice = unsafe { slice::from_raw_parts(sk_ptr, SLH_SK_LEN) };
+    let Ok(sk_arr): Result<[u8; SLH_SK_LEN], _> = sk_slice.try_into() else {
+        return -1;
+    };
+    let Ok(sk) = slh256f::PrivateKey::try_from_bytes(&sk_arr) else {
+        return -1;
+    };
+    let msg = if msg_len == 0 {
+        &[]
+    } else {
+        unsafe { slice::from_raw_parts(msg_ptr, msg_len) }
+    };
+    let Ok(sig) = sk.try_sign_with_rng(&mut OsRng, msg, b"", false) else {
+        return -1;
+    };
+    unsafe {
+        std::ptr::copy_nonoverlapping(sig.as_ptr(), sig_out, SLH_SIG_LEN);
+    }
+    0
+}
+
+#[no_mangle]
+pub extern "C" fn spqc_slhdsa_verify(
+    pk_ptr: *const u8,
+    msg_ptr: *const u8,
+    msg_len: usize,
+    sig_ptr: *const u8,
+    sig_len: usize,
+) -> i32 {
+    if pk_ptr.is_null() || sig_ptr.is_null() || (msg_len > 0 && msg_ptr.is_null()) {
+        return -1;
+    }
+    if sig_len != SLH_SIG_LEN {
+        return 0;
+    }
+    let pk_slice = unsafe { slice::from_raw_parts(pk_ptr, SLH_PK_LEN) };
+    let Ok(pk_arr): Result<[u8; SLH_PK_LEN], _> = pk_slice.try_into() else {
+        return -1;
+    };
+    let Ok(pk) = slh256f::PublicKey::try_from_bytes(&pk_arr) else {
+        return -1;
+    };
+    let sig_slice = unsafe { slice::from_raw_parts(sig_ptr, SLH_SIG_LEN) };
+    let Ok(sig_arr): Result<[u8; SLH_SIG_LEN], _> = sig_slice.try_into() else {
+        return 0;
+    };
+    let msg = if msg_len == 0 {
+        &[]
+    } else {
+        unsafe { slice::from_raw_parts(msg_ptr, msg_len) }
+    };
+    if pk.verify(msg, &sig_arr, b"") {
+        1
+    } else {
+        0
+    }
+}
