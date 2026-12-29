@@ -1,0 +1,5 @@
+=== ZERO-FLUCTUATION QLNN ADAPTIVE HASHING VERIFICATION ===
+Adapted Syndrome Hash: 9ef96b3af10dcc3de07f5826ee9f3bb0f34b5c5e8798d4d51729493538009eb9
+Mode: legacy_dict_lookup_adapted
+ML-DSA-65 Signature: c51e299f92e6f846d426eaf556b3e052b169d24ca622e2c40de11cd32d58d537...
+Signature Verification: True

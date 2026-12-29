@@ -56,6 +56,9 @@ network interfaces into a transaction-processing service.
 | `qffrf_mldsa65_sha512/` | QFFRF ML-DSA-65 + SHA-512 Rust/Go engine and C header. |
 | `qffrf_slhdsa_sha3_512/` | QFFRF SLH-DSA + SHA3-512 Rust/Go engine and C header. |
 | `sqisign_isogeny_signature_engine/` | SQIsign Isogeny Signature Engine v2 Python reference and tests. |
+| `combo_dual_core_stack_perfect100/` | Dual-core pipeline (Lotus PQC 6-layer 31-gate + QLNN Adonis hashing/signing). |
+| `combo_triple_eigensolver_perfect100/` | Triple eigensolver pipeline (Lotus PQC + VPLE + QLNN Adonis). |
+| `combo_triple_sovereign_stack_perfect100/` | Triple sovereign pipeline (HMAE + Lotus PQC + QLNN Adonis). |
 
 Each bundle retains its internal file layout and documentation. The two SQBTC
 stack versions are intentionally not merged because their interfaces and

@@ -1,0 +1,8 @@
+=== VPLE SIGNING & HASHING ENGINE VERIFICATION ===
+VPLE State Gradient SHA-256 Hash: 1f0acfede613c750d482b1751379f9355b46b2b4d0f39fef67ac98e21a9eaf0d
+Eigensolver Certificate Signer: vple-ground-energy-attestor
+ML-DSA-65 Signature Digest: d168004598f33b246ebe9db588c6be1a4ea63dc601efa074437ef99fd733b16a...
+Verification: True
+
+STDERR:
+OpenBLAS WARNING - could not determine the L2 cache size on this system, assuming 256k

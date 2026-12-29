@@ -1,0 +1,9 @@
+=== VARIATIONAL PHASE-LOCKED EIGENSOLVER (VPLE) VERIFICATION ===
+  qubits: 6
+  hilbert_space_dim: 64
+  parameter_shift_vs_fd_gradient_error: 0.0
+  phase_lock_regularization_penalty: 5e-06
+  vple_computed_ground_energy: -6.397265
+  exact_dense_diagonalization_energy: -6.581024
+  relative_error_pct: 2.7923
+  status: PASS

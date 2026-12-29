@@ -254,6 +254,27 @@
       "layer": "cryptography-reference",
       "runtime": "reference_only",
       "path": "sqisign_isogeny_signature_engine"
+    },
+    {
+      "id": "combo-dual-core-stack-perfect100",
+      "name": "Combo Dual-Core Stack (Lotus PQC + QLNN Adonis)",
+      "layer": "pipeline-reference",
+      "runtime": "reference_only",
+      "path": "combo_dual_core_stack_perfect100"
+    },
+    {
+      "id": "combo-triple-eigensolver-perfect100",
+      "name": "Combo Triple Eigensolver Stack (Lotus PQC + VPLE + QLNN Adonis)",
+      "layer": "pipeline-reference",
+      "runtime": "reference_only",
+      "path": "combo_triple_eigensolver_perfect100"
+    },
+    {
+      "id": "combo-triple-sovereign-stack-perfect100",
+      "name": "Combo Triple Sovereign Stack (HMAE + Lotus PQC + QLNN Adonis)",
+      "layer": "pipeline-reference",
+      "runtime": "reference_only",
+      "path": "combo_triple_sovereign_stack_perfect100"
     }
   ]
 }

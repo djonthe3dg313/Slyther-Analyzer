@@ -1,0 +1,7 @@
+=== HMAE SIGNING & HASHING ENGINE VERIFICATION ===
+HMAE Telemetry SHA3-256 Hash: 6f6f4f2f3d6d6e4a61d8afeb16955bdc480b61651b467293702a314f5a1653dd
+NIST FIPS 204 ML-DSA-65 Signature: eaa2c1b41c3a06d908ce77d997b61fa6f2b14ad1171db84b7bffb488a27c7916...
+Verification Status: True
+
+STDERR:
+OpenBLAS WARNING - could not determine the L2 cache size on this system, assuming 256k

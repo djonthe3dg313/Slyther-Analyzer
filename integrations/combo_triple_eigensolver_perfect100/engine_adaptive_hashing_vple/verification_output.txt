@@ -1,0 +1,8 @@
+=== VPLE ADAPTIVE HASHING VERIFICATION ===
+VPLE Adapted Hash: 441161e9f41f1b1c1743ab66e247ace2ddff577d63467f73547cce49dc86507c
+Input Mode: legacy_params_auto_derived_gradients
+ML-DSA-65 Signature: ec6ce54845b40c236ee9b6ca896a96869ebdaf782f8d1395a58a63dff3c2ba4f...
+Signature Verification: True
+
+STDERR:
+OpenBLAS WARNING - could not determine the L2 cache size on this system, assuming 256k

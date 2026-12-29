@@ -1,0 +1,2 @@
+=== RUNNING 6-LAYER 31-GATE LOTUS-BRAID PQC BENCHMARK (200 ITERATIONS) ===
+[FAIL] Cascade: 476.40 us | Sign (ML-DSA-87): 16.37 us | Verify: 3.64 us | Total: 496.41 us | 2014.5 ops/s

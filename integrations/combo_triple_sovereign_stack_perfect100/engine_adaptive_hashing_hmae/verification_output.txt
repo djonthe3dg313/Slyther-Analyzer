@@ -1,0 +1,8 @@
+=== HMAE ADAPTIVE HASHING VERIFICATION ===
+HMAE Adaptive Hash: 542b6393b291895b8254d7bb70937581b308f8e44154eb8f51dbb5b3dd5805eb
+Integration Mode: legacy_telemetry_adapted
+ML-DSA-65 Signature: 6d2c094a534a80c135019dcdd3855404fd9b8c23fc467f3aa211fd02de7098bc...
+Signature Verification: True
+
+STDERR:
+OpenBLAS WARNING - could not determine the L2 cache size on this system, assuming 256k
