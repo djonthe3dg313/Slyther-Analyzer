@@ -1,0 +1,21 @@
+{
+  "slug": "combo_zeno_grover_fault_tolerant",
+  "name": "Zeno-Grover Fault-Tolerant Search Stack",
+  "type": "Composite Stack",
+  "components": [
+    "Lotus 31-Gate PQC",
+    "CG-TSS Spatial Search",
+    "ZG-VPLE Eigensolver"
+  ],
+  "total_ops": 50000,
+  "duration_sec": 1.1534615870000025,
+  "throughput_ops_sec": 43347.7807700933,
+  "invariant_violations": 0,
+  "min_us": 13.64,
+  "mean_us": 153.08025394,
+  "p50_us": 20.64,
+  "p95_us": 33.3,
+  "p99_us": 54.38654000000011,
+  "max_us": 375849.582,
+  "verification_status": "VERIFIED - PERFECT 100% (0 INVARIANT DRIFT)"
+}

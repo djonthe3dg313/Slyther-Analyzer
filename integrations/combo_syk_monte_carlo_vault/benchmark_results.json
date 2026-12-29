@@ -1,0 +1,21 @@
+{
+  "slug": "combo_syk_monte_carlo_vault",
+  "name": "SYK Monte Carlo Attestation Vault",
+  "type": "Composite Stack",
+  "components": [
+    "SYK-CULW Q-PUF",
+    "QMC-HMAE Amplitude Estimator",
+    "ML-DSA-87 Lattice Signer"
+  ],
+  "total_ops": 50000,
+  "duration_sec": 1.088288617,
+  "throughput_ops_sec": 45943.69473222194,
+  "invariant_violations": 0,
+  "min_us": 13.72,
+  "mean_us": 175.9567526,
+  "p50_us": 20.338,
+  "p95_us": 32.299,
+  "p99_us": 50.120290000000054,
+  "max_us": 260662.088,
+  "verification_status": "VERIFIED - PERFECT 100% (0 INVARIANT DRIFT)"
+}

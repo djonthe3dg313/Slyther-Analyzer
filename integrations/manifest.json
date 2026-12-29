@@ -345,6 +345,55 @@
       "layer": "pipeline-reference",
       "runtime": "reference_only",
       "path": "sovereign_stack_v7_certified"
+    },
+    {
+      "id": "ascon-lightweight-hash-engine",
+      "name": "Ascon Lightweight Hash Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "ascon_lightweight_hash_engine"
+    },
+    {
+      "id": "chacha20-poly1305-pqc-symmetric-engine",
+      "name": "ChaCha20-Poly1305 PQC Symmetric Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "chacha20_poly1305_pqc_symmetric_engine"
+    },
+    {
+      "id": "combo-syk-monte-carlo-vault",
+      "name": "Combo SYK Monte Carlo Vault Engine",
+      "layer": "pipeline-reference",
+      "runtime": "reference_only",
+      "path": "combo_syk_monte_carlo_vault"
+    },
+    {
+      "id": "combo-zeno-grover-fault-tolerant",
+      "name": "Combo Zeno Grover Fault-Tolerant Engine",
+      "layer": "pipeline-reference",
+      "runtime": "reference_only",
+      "path": "combo_zeno_grover_fault_tolerant"
+    },
+    {
+      "id": "ntru-lattice-encryption-engine",
+      "name": "NTRU Lattice Encryption Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "ntru_lattice_encryption_engine"
+    },
+    {
+      "id": "rescue-prime-zk-hash-engine",
+      "name": "Rescue-Prime ZK Hash Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "rescue_prime_zk_hash_engine"
+    },
+    {
+      "id": "xmss-hash-signature-engine",
+      "name": "XMSS Hash-Based Signature Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "xmss_hash_signature_engine"
     }
   ]
 }

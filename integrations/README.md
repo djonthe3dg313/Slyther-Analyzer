@@ -69,6 +69,13 @@ network interfaces into a transaction-processing service.
 | `kangarootwelve_parallel_hash_engine/` | KangarooTwelve parallel hash engine and tests. |
 | `lms_hss_hash_signature_engine/` | LMS/HSS hash-based signature engine and tests. |
 | `sovereign_stack_v7_certified/` | Sovereign Stack v7 Certified (C++23 harness, Go gateway, Python spectral, Rust `no_std`). |
+| `ascon_lightweight_hash_engine/` | Ascon lightweight hash engine and tests. |
+| `chacha20_poly1305_pqc_symmetric_engine/` | ChaCha20-Poly1305 PQC symmetric engine and tests. |
+| `combo_syk_monte_carlo_vault/` | Combo SYK Monte Carlo vault engine and benchmark results. |
+| `combo_zeno_grover_fault_tolerant/` | Combo Zeno Grover fault-tolerant engine and benchmark results. |
+| `ntru_lattice_encryption_engine/` | NTRU lattice encryption engine and tests. |
+| `rescue_prime_zk_hash_engine/` | Rescue-Prime ZK hash engine and tests. |
+| `xmss_hash_signature_engine/` | XMSS hash-based signature engine and tests. |
 
 Each bundle retains its internal file layout and documentation. The two SQBTC
 stack versions are intentionally not merged because their interfaces and
