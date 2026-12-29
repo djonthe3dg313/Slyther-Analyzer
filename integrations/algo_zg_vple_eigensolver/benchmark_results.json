@@ -1,0 +1,15 @@
+{
+  "slug": "algo_zg_vple_eigensolver",
+  "name": "Zeno-Gated Variational Phase-Locked Eigensolver (ZG-VPLE)",
+  "total_ops": 50000,
+  "duration_sec": 0.9320121790000009,
+  "throughput_ops_sec": 53647.36762737083,
+  "invariant_violations": 0,
+  "min_us": 13.994,
+  "mean_us": 167.23878532,
+  "p50_us": 14.721,
+  "p95_us": 28.88824999999998,
+  "p99_us": 44.995050000000006,
+  "max_us": 440464.511,
+  "verification_status": "PASSED - ZERO INVARIANT DRIFT"
+}

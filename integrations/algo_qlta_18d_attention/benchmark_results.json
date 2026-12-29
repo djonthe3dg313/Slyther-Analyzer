@@ -1,0 +1,15 @@
+{
+  "slug": "algo_qlta_18d_attention",
+  "name": "Quantum-Linguistic Topological Attention Engine (QLTA-18D)",
+  "total_ops": 50000,
+  "duration_sec": 0.9595338469999994,
+  "throughput_ops_sec": 52108.63603855762,
+  "invariant_violations": 0,
+  "min_us": 14.022,
+  "mean_us": 130.15261058000002,
+  "p50_us": 14.842,
+  "p95_us": 30.013,
+  "p99_us": 45.90620000000004,
+  "max_us": 292833.484,
+  "verification_status": "PASSED - ZERO INVARIANT DRIFT"
+}

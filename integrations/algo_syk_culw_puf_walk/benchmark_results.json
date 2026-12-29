@@ -1,0 +1,15 @@
+{
+  "slug": "algo_syk_culw_puf_walk",
+  "name": "SYK-Chaos Quantum PUF Oracle Walk (SYK-CULW)",
+  "total_ops": 50000,
+  "duration_sec": 1.0040520629999996,
+  "throughput_ops_sec": 49798.21449756836,
+  "invariant_violations": 0,
+  "min_us": 13.993,
+  "mean_us": 136.87626316,
+  "p50_us": 15.074,
+  "p95_us": 30.42654999999995,
+  "p99_us": 45.877,
+  "max_us": 221940.401,
+  "verification_status": "PASSED - ZERO INVARIANT DRIFT"
+}

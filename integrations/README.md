@@ -76,6 +76,13 @@ network interfaces into a transaction-processing service.
 | `ntru_lattice_encryption_engine/` | NTRU lattice encryption engine and tests. |
 | `rescue_prime_zk_hash_engine/` | Rescue-Prime ZK hash engine and tests. |
 | `xmss_hash_signature_engine/` | XMSS hash-based signature engine and tests. |
+| `algo_cg_tss_cayley_grover/` | CG-TSS Cayley Grover search engine and benchmark results. |
+| `algo_qlta_18d_attention/` | QLTA 18D attention engine and benchmark results. |
+| `algo_qmc_hmae_amplitude/` | QMC HMAE amplitude engine and benchmark results. |
+| `algo_qsvm_topological_kernel/` | QSVM topological kernel engine and benchmark results. |
+| `algo_syk_culw_puf_walk/` | SYK CULW PUF walk engine and benchmark results. |
+| `algo_zg_vple_eigensolver/` | ZG VPLE eigensolver engine and benchmark results. |
+| `mlkem_kyber_encryption_engine/` | ML-KEM / Kyber encryption engine and tests. |
 
 Each bundle retains its internal file layout and documentation. The two SQBTC
 stack versions are intentionally not merged because their interfaces and

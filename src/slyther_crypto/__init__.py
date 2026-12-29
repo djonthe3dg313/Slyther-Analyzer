@@ -1,6 +1,6 @@
 """Benchmark-driven cryptographic library for slyther-analyzer."""
 
-from slyther_crypto import hashes, pqc_engines, stateful_sigs
+from slyther_crypto import algo_engines, hashes, pqc_engines, stateful_sigs
 from slyther_crypto._native import backend_name
 from slyther_crypto.aead import decrypt, encrypt, generate_key
 from slyther_crypto.benchmarks import (
@@ -26,6 +26,7 @@ __all__ = [
     "MLDSA87",
     "SLHDSA",
     "Secp256k1Signer",
+    "algo_engines",
     "backend_name",
     "build_hybrid_dual_sig_transcript",
     "combine_dual_kem_secrets",

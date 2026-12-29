@@ -1,0 +1,15 @@
+{
+  "slug": "algo_cg_tss_cayley_grover",
+  "name": "Cayley-Grover Topological Spatial Search (CG-TSS)",
+  "total_ops": 50000,
+  "duration_sec": 0.8986258950000021,
+  "throughput_ops_sec": 55640.506553619714,
+  "invariant_violations": 0,
+  "min_us": 14.0,
+  "mean_us": 138.06723854,
+  "p50_us": 14.59,
+  "p95_us": 27.76,
+  "p99_us": 41.83001,
+  "max_us": 415513.164,
+  "verification_status": "PASSED - ZERO INVARIANT DRIFT"
+}

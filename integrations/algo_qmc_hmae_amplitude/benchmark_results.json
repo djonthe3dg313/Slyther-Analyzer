@@ -1,0 +1,15 @@
+{
+  "slug": "algo_qmc_hmae_amplitude",
+  "name": "Quantum Monte Carlo Amplitude Estimator (QMC-HMAE)",
+  "total_ops": 50000,
+  "duration_sec": 0.9315542010000009,
+  "throughput_ops_sec": 53673.74216800935,
+  "invariant_violations": 0,
+  "min_us": 13.986,
+  "mean_us": 180.33983692,
+  "p50_us": 14.716,
+  "p95_us": 28.791,
+  "p99_us": 42.72702,
+  "max_us": 403919.236,
+  "verification_status": "PASSED - ZERO INVARIANT DRIFT"
+}

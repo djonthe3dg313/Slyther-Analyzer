@@ -394,6 +394,55 @@
       "layer": "cryptography-reference",
       "runtime": "reference_only",
       "path": "xmss_hash_signature_engine"
+    },
+    {
+      "id": "algo-cg-tss-cayley-grover",
+      "name": "CG-TSS Cayley Grover Search Engine",
+      "layer": "algorithm-reference",
+      "runtime": "reference_only",
+      "path": "algo_cg_tss_cayley_grover"
+    },
+    {
+      "id": "algo-qlta-18d-attention",
+      "name": "QLTA 18D Attention Engine",
+      "layer": "algorithm-reference",
+      "runtime": "reference_only",
+      "path": "algo_qlta_18d_attention"
+    },
+    {
+      "id": "algo-qmc-hmae-amplitude",
+      "name": "QMC HMAE Amplitude Engine",
+      "layer": "algorithm-reference",
+      "runtime": "reference_only",
+      "path": "algo_qmc_hmae_amplitude"
+    },
+    {
+      "id": "algo-qsvm-topological-kernel",
+      "name": "QSVM Topological Kernel Engine",
+      "layer": "algorithm-reference",
+      "runtime": "reference_only",
+      "path": "algo_qsvm_topological_kernel"
+    },
+    {
+      "id": "algo-syk-culw-puf-walk",
+      "name": "SYK CULW PUF Walk Engine",
+      "layer": "algorithm-reference",
+      "runtime": "reference_only",
+      "path": "algo_syk_culw_puf_walk"
+    },
+    {
+      "id": "algo-zg-vple-eigensolver",
+      "name": "ZG VPLE Eigensolver Engine",
+      "layer": "algorithm-reference",
+      "runtime": "reference_only",
+      "path": "algo_zg_vple_eigensolver"
+    },
+    {
+      "id": "mlkem-kyber-encryption-engine",
+      "name": "ML-KEM / Kyber Encryption Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "mlkem_kyber_encryption_engine"
     }
   ]
 }

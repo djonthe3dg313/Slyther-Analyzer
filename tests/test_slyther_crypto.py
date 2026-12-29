@@ -169,3 +169,12 @@ def test_audit_cryptographic_attestation(monkeypatch: pytest.MonkeyPatch, tmp_pa
 
     tampered = dict(rec, findings=99)
     assert not verify_audit_record(tampered, signing_key="test-audit-secret", mldsa87_pk_hex=pk_m.hex())
+
+
+def test_algo_engines() -> None:
+    fastest = sc.algo_engines.select_fastest_algo()
+    assert fastest.slug == "algo_cg_tss_cayley_grover"
+    for slug in sc.algo_engines.ALGO_BENCHMARKS:
+        eng = sc.algo_engines.UnitNormKernelEngine(slug)
+        vec = eng.step(42)
+        assert sc.algo_engines.UnitNormKernelEngine.verify_unit_norm(vec)

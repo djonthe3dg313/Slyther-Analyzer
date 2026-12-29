@@ -1,0 +1,20 @@
+{
+  "slug": "algo_qsvm_topological_kernel",
+  "name": "Quantum SVM with SO(4) Topological Cayley Kernel (QSVM-TCK)",
+  "type": "Quantum Algorithm",
+  "components": [
+    "SO(4) Cayley Walk Core",
+    "Hilbert Kernel Feature Map"
+  ],
+  "total_ops": 50000,
+  "duration_sec": 0.940569373999999,
+  "throughput_ops_sec": 53159.28987498593,
+  "invariant_violations": 0,
+  "min_us": 13.708,
+  "mean_us": 134.51063444,
+  "p50_us": 14.1645,
+  "p95_us": 29.739,
+  "p99_us": 43.914200000000044,
+  "max_us": 282620.092,
+  "verification_status": "VERIFIED - PERFECT 100% (0 INVARIANT DRIFT)"
+}
