@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import hashlib
+import struct
 from dataclasses import dataclass
 from typing import Literal
 
+from slyther_crypto.aead import NONCE_LEN, TAG_LEN, decrypt, encrypt
 from slyther_crypto.hashes import AsconEngine, KangarooTwelveEngine
-from slyther_crypto.pqc import dual_sign_and_commit, verify_dual_signature_commitment
+from slyther_crypto.kdf import hkdf_sha512
+from slyther_crypto.pqc import MLKEM1024, dual_sign_and_commit, verify_dual_signature_commitment
 
-TokenStandard = Literal["PQNFT", "PQT", "PQWETH", "PQWBTC"]
+TokenStandard = Literal["PQNFT", "PQT", "PQWETH", "PQWBTC", "PQUSDT"]
 
 
 @dataclass(frozen=True)
@@ -116,4 +119,52 @@ def verify_token_wrap(
         mldsa87_sig=envelope.mldsa87_sig,
         slhdsa_sig=envelope.slhdsa_sig,
         commitment64=envelope.commitment64,
+    )
+
+
+def encrypt_token_wrap_note(
+    *,
+    mlkem1024_ek: bytes,
+    envelope: TokenWrapEnvelope,
+    plaintext_note: bytes,
+) -> bytes:
+    """Encrypt a wrap note under ML-KEM-1024 + HKDF-SHA512 + AES-256-GCM bound to commitment64."""
+    kem_ct, ss = MLKEM1024.encapsulate(mlkem1024_ek)
+    aead_key = hkdf_sha512(ss, 32, info=b"SLYTHER_PQ_WRAP_ENC_V1")
+    nonce, ct, tag = encrypt(
+        aead_key,
+        plaintext_note,
+        aad=envelope.commitment64,
+        algorithm="aes-256-gcm",
+    )
+    return struct.pack(">H", len(kem_ct)) + kem_ct + nonce + tag + ct
+
+
+def decrypt_token_wrap_note(
+    *,
+    mlkem1024_dk: bytes,
+    envelope: TokenWrapEnvelope,
+    pq_encrypted_note: bytes,
+) -> bytes:
+    """Decrypt and authenticate a PQ-encrypted wrap note bound to envelope.commitment64."""
+    if len(pq_encrypted_note) < 2 + NONCE_LEN + TAG_LEN:
+        raise ValueError("truncated pq_encrypted_note")
+    (kem_len,) = struct.unpack(">H", pq_encrypted_note[:2])
+    offset = 2 + kem_len
+    if len(pq_encrypted_note) < offset + NONCE_LEN + TAG_LEN:
+        raise ValueError("invalid KEM ciphertext length")
+    kem_ct = pq_encrypted_note[2:offset]
+    nonce = pq_encrypted_note[offset : offset + NONCE_LEN]
+    tag = pq_encrypted_note[offset + NONCE_LEN : offset + NONCE_LEN + TAG_LEN]
+    ct = pq_encrypted_note[offset + NONCE_LEN + TAG_LEN :]
+
+    ss = MLKEM1024.decapsulate(mlkem1024_dk, kem_ct)
+    aead_key = hkdf_sha512(ss, 32, info=b"SLYTHER_PQ_WRAP_ENC_V1")
+    return decrypt(
+        aead_key,
+        nonce,
+        ct,
+        tag,
+        aad=envelope.commitment64,
+        algorithm="aes-256-gcm",
     )

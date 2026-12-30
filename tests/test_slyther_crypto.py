@@ -218,7 +218,7 @@ def test_dual_sign_and_commit() -> None:
     )
 
 
-@pytest.mark.parametrize("std", ["PQNFT", "PQT", "PQWETH", "PQWBTC"])
+@pytest.mark.parametrize("std", ["PQNFT", "PQT", "PQWETH", "PQWBTC", "PQUSDT"])
 def test_universal_token_wrap_all_standards(std: str) -> None:
     pk_m, sk_m = sc.MLDSA87.keypair()
     pk_s, sk_s = sc.SLHDSA.keypair()
@@ -235,6 +235,32 @@ def test_universal_token_wrap_all_standards(std: str) -> None:
     assert env.commitment32_hex.startswith("0x") and len(env.commitment32_hex) == 66
     assert env.commitment64_hex.startswith("0x") and len(env.commitment64_hex) == 130
     assert sc.verify_token_wrap(env, mldsa87_pk=pk_m, slhdsa_pk=pk_s)
+
+
+def test_pqc_encrypted_wrap_round_trip_and_tamper() -> None:
+    pk_m, sk_m = sc.MLDSA87.keypair()
+    pk_s, sk_s = sc.SLHDSA.keypair()
+    ek, dk = sc.MLKEM1024.keypair()
+
+    env = sc.wrap_token_payload(
+        token_standard="PQUSDT",
+        chain_id=560048,
+        contract_address="0x0000000000000000000000000000000000001234",
+        recipient="0x1c9ea170a32317a69945ce5f0f4b66e3da2e4b8e",
+        amount_or_id=2500_000_000,
+        nonce=b"00000001",
+        mldsa87_sk=sk_m,
+        slhdsa_sk=sk_s,
+    )
+    note = b"invoice=USDT-2500;treasury=hoodi-vault"
+    enc_note = sc.encrypt_token_wrap_note(mlkem1024_ek=ek, envelope=env, plaintext_note=note)
+    dec_note = sc.decrypt_token_wrap_note(mlkem1024_dk=dk, envelope=env, pq_encrypted_note=enc_note)
+    assert dec_note == note
+
+    # Tampered note must fail AES-256-GCM authentication
+    bad_note = enc_note[:-1] + bytes([enc_note[-1] ^ 0x01])
+    with pytest.raises(ValueError):
+        sc.decrypt_token_wrap_note(mlkem1024_dk=dk, envelope=env, pq_encrypted_note=bad_note)
 
 
 def test_maturity_tiers() -> None:

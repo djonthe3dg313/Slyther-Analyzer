@@ -22,7 +22,13 @@ from slyther_crypto.pqc import (
     verify_dual_signature_commitment,
 )
 from slyther_crypto.signing import Ed25519Signer, Secp256k1Signer
-from slyther_crypto.token_wrap import TokenWrapEnvelope, verify_token_wrap, wrap_token_payload
+from slyther_crypto.token_wrap import (
+    TokenWrapEnvelope,
+    decrypt_token_wrap_note,
+    encrypt_token_wrap_note,
+    verify_token_wrap,
+    wrap_token_payload,
+)
 
 __all__ = [
     "BENCHMARK_SUMMARY",
@@ -40,8 +46,10 @@ __all__ = [
     "build_hybrid_dual_sig_transcript",
     "combine_dual_kem_secrets",
     "decrypt",
+    "decrypt_token_wrap_note",
     "dual_sign_and_commit",
     "encrypt",
+    "encrypt_token_wrap_note",
     "generate_key",
     "get_maturity_tier",
     "hashes",
