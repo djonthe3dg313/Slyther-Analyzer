@@ -15,7 +15,9 @@ from slyther_crypto.pqc import (
     SLHDSA,
     build_hybrid_dual_sig_transcript,
     combine_dual_kem_secrets,
+    dual_sign_and_commit,
     pqc_backend_available,
+    verify_dual_signature_commitment,
 )
 from slyther_crypto.signing import Ed25519Signer, Secp256k1Signer
 
@@ -31,6 +33,7 @@ __all__ = [
     "build_hybrid_dual_sig_transcript",
     "combine_dual_kem_secrets",
     "decrypt",
+    "dual_sign_and_commit",
     "encrypt",
     "generate_key",
     "hashes",
@@ -42,5 +45,6 @@ __all__ = [
     "pqc_engines",
     "recommend_suite",
     "stateful_sigs",
+    "verify_dual_signature_commitment",
     "verify_hmac_sha512",
 ]

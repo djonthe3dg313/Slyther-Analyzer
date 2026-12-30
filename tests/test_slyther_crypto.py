@@ -178,3 +178,41 @@ def test_algo_engines() -> None:
         eng = sc.algo_engines.UnitNormKernelEngine(slug)
         vec = eng.step(42)
         assert sc.algo_engines.UnitNormKernelEngine.verify_unit_norm(vec)
+
+
+def test_dual_sign_and_commit() -> None:
+    pk_m, sk_m = sc.MLDSA87.keypair()
+    pk_s, sk_s = sc.SLHDSA.keypair()
+
+    transcript, sig_m, sig_s, commit = sc.dual_sign_and_commit(
+        header=b"chain=11155111;contract=PQWETH",
+        nonce=b"00000001",
+        lane_key_digest=b"\xaa" * 64,
+        ciphertext_digest=b"\xbb" * 64,
+        mldsa87_sk=sk_m,
+        slhdsa_sk=sk_s,
+    )
+    assert len(transcript) == 64
+    assert len(commit) == 64
+    assert sc.verify_dual_signature_commitment(
+        header=b"chain=11155111;contract=PQWETH",
+        nonce=b"00000001",
+        lane_key_digest=b"\xaa" * 64,
+        ciphertext_digest=b"\xbb" * 64,
+        mldsa87_pk=pk_m,
+        slhdsa_pk=pk_s,
+        mldsa87_sig=sig_m,
+        slhdsa_sig=sig_s,
+        commitment64=commit,
+    )
+    assert not sc.verify_dual_signature_commitment(
+        header=b"chain=11155111;contract=TAMPERED",
+        nonce=b"00000001",
+        lane_key_digest=b"\xaa" * 64,
+        ciphertext_digest=b"\xbb" * 64,
+        mldsa87_pk=pk_m,
+        slhdsa_pk=pk_s,
+        mldsa87_sig=sig_m,
+        slhdsa_sig=sig_s,
+        commitment64=commit,
+    )

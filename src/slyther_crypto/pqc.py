@@ -178,3 +178,67 @@ def build_hybrid_dual_sig_transcript(
         h.update(struct.pack(">I", len(part)))
         h.update(part)
     return h.digest()
+
+
+def dual_sign_and_commit(
+    *,
+    header: bytes,
+    nonce: bytes,
+    lane_key_digest: bytes,
+    ciphertext_digest: bytes,
+    mldsa87_sk: bytes,
+    slhdsa_sk: bytes,
+) -> tuple[bytes, bytes, bytes, bytes]:
+    """Sign a canonical dual-header SHA-512 transcript with both ML-DSA-87 and SLH-DSA.
+
+    Returns (transcript64, mldsa87_sig, slhdsa_sig, commitment64).
+    """
+    transcript = build_hybrid_dual_sig_transcript(
+        header=header,
+        nonce=nonce,
+        lane_key_digest=lane_key_digest,
+        ciphertext_digest=ciphertext_digest,
+    )
+    mldsa_sig = MLDSA87.sign(mldsa87_sk, transcript)
+    slh_sig = SLHDSA.sign(slhdsa_sk, transcript)
+
+    c = hashlib.sha512()
+    c.update(b"SLYTHER_DUAL_COMMIT_V1")
+    c.update(transcript)
+    c.update(mldsa_sig)
+    c.update(slh_sig)
+    return transcript, mldsa_sig, slh_sig, c.digest()
+
+
+def verify_dual_signature_commitment(
+    *,
+    header: bytes,
+    nonce: bytes,
+    lane_key_digest: bytes,
+    ciphertext_digest: bytes,
+    mldsa87_pk: bytes,
+    slhdsa_pk: bytes,
+    mldsa87_sig: bytes,
+    slhdsa_sig: bytes,
+    commitment64: bytes,
+) -> bool:
+    """Verify both PQC signatures and the 64-byte dual-header commitment."""
+    import hmac
+
+    transcript = build_hybrid_dual_sig_transcript(
+        header=header,
+        nonce=nonce,
+        lane_key_digest=lane_key_digest,
+        ciphertext_digest=ciphertext_digest,
+    )
+    if not MLDSA87.verify(mldsa87_pk, transcript, mldsa87_sig):
+        return False
+    if not SLHDSA.verify(slhdsa_pk, transcript, slhdsa_sig):
+        return False
+
+    c = hashlib.sha512()
+    c.update(b"SLYTHER_DUAL_COMMIT_V1")
+    c.update(transcript)
+    c.update(mldsa87_sig)
+    c.update(slhdsa_sig)
+    return hmac.compare_digest(c.digest(), commitment64)
