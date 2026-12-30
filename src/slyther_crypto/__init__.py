@@ -1,6 +1,6 @@
 """Benchmark-driven cryptographic library for slyther-analyzer."""
 
-from slyther_crypto import algo_engines, hashes, pqc_engines, stateful_sigs
+from slyther_crypto import algo_engines, hashes, pqc_engines, stateful_sigs, token_wrap
 from slyther_crypto._native import backend_name
 from slyther_crypto.aead import decrypt, encrypt, generate_key
 from slyther_crypto.benchmarks import (
@@ -20,6 +20,7 @@ from slyther_crypto.pqc import (
     verify_dual_signature_commitment,
 )
 from slyther_crypto.signing import Ed25519Signer, Secp256k1Signer
+from slyther_crypto.token_wrap import TokenWrapEnvelope, verify_token_wrap, wrap_token_payload
 
 __all__ = [
     "BENCHMARK_SUMMARY",
@@ -28,6 +29,7 @@ __all__ = [
     "MLDSA87",
     "SLHDSA",
     "Secp256k1Signer",
+    "TokenWrapEnvelope",
     "algo_engines",
     "backend_name",
     "build_hybrid_dual_sig_transcript",
@@ -45,6 +47,9 @@ __all__ = [
     "pqc_engines",
     "recommend_suite",
     "stateful_sigs",
+    "token_wrap",
     "verify_dual_signature_commitment",
     "verify_hmac_sha512",
+    "verify_token_wrap",
+    "wrap_token_payload",
 ]

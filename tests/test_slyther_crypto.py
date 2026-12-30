@@ -216,3 +216,22 @@ def test_dual_sign_and_commit() -> None:
         slhdsa_sig=sig_s,
         commitment64=commit,
     )
+
+
+@pytest.mark.parametrize("std", ["PQNFT", "PQT", "PQWETH", "PQWBTC"])
+def test_universal_token_wrap_all_standards(std: str) -> None:
+    pk_m, sk_m = sc.MLDSA87.keypair()
+    pk_s, sk_s = sc.SLHDSA.keypair()
+    env = sc.wrap_token_payload(
+        token_standard=std,  # type: ignore[arg-type]
+        chain_id=11155111,
+        contract_address="0x4B69a81F37bfd1F386fC71316F993e13cD7457ee",
+        recipient="0x1c9ea170a32317a69945ce5f0f4b66e3da2e4b8e",
+        amount_or_id=5000000000000000,
+        nonce=b"00000001",
+        mldsa87_sk=sk_m,
+        slhdsa_sk=sk_s,
+    )
+    assert env.commitment32_hex.startswith("0x") and len(env.commitment32_hex) == 66
+    assert env.commitment64_hex.startswith("0x") and len(env.commitment64_hex) == 130
+    assert sc.verify_token_wrap(env, mldsa87_pk=pk_m, slhdsa_pk=pk_s)
