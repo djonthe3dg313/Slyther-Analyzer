@@ -30,11 +30,14 @@ def _load_pqc_lib() -> ctypes.CDLL | None:
         "spqc_slhdsa_pk_len",
         "spqc_slhdsa_sk_len",
         "spqc_slhdsa_sig_len",
+        "spqc_mlkem1024_ek_len",
+        "spqc_mlkem1024_dk_len",
+        "spqc_mlkem1024_ct_len",
     ):
         getattr(lib, fn).argtypes = []
         getattr(lib, fn).restype = ctypes.c_size_t
 
-    for fn in ("spqc_mldsa87_keygen", "spqc_slhdsa_keygen"):
+    for fn in ("spqc_mldsa87_keygen", "spqc_slhdsa_keygen", "spqc_mlkem1024_keygen"):
         getattr(lib, fn).argtypes = [u8_ptr, u8_ptr]
         getattr(lib, fn).restype = ctypes.c_int
 
@@ -44,6 +47,10 @@ def _load_pqc_lib() -> ctypes.CDLL | None:
 
     for fn in ("spqc_mldsa87_verify", "spqc_slhdsa_verify"):
         getattr(lib, fn).argtypes = [u8_ptr, u8_ptr, ctypes.c_size_t, u8_ptr, ctypes.c_size_t]
+        getattr(lib, fn).restype = ctypes.c_int
+
+    for fn in ("spqc_mlkem1024_encaps", "spqc_mlkem1024_decaps"):
+        getattr(lib, fn).argtypes = [u8_ptr, u8_ptr, u8_ptr]
         getattr(lib, fn).restype = ctypes.c_int
 
     return lib
@@ -128,6 +135,45 @@ class SLHDSA:
         _m, m_ptr = as_u8_ptr(message)
         _s, s_ptr = as_u8_ptr(signature)
         return PQC_LIB.spqc_slhdsa_verify(pk_ptr, m_ptr, len(message), s_ptr, len(signature)) == 1
+
+
+class MLKEM1024:
+    """Live FIPS 203 ML-KEM-1024 (Category 5) KEM backed by Rust fips203."""
+
+    @staticmethod
+    def keypair() -> tuple[bytes, bytes]:
+        if PQC_LIB is None:
+            raise RuntimeError("libslyther_pqc.so not built; run cargo build --release in native/slyther_pqc")
+        ek_len = PQC_LIB.spqc_mlkem1024_ek_len()
+        dk_len = PQC_LIB.spqc_mlkem1024_dk_len()
+        ek_buf = (ctypes.c_uint8 * ek_len)()
+        dk_buf = (ctypes.c_uint8 * dk_len)()
+        if PQC_LIB.spqc_mlkem1024_keygen(ek_buf, dk_buf) != 0:
+            raise RuntimeError("ML-KEM-1024 keygen failed")
+        return bytes(ek_buf), bytes(dk_buf)
+
+    @staticmethod
+    def encapsulate(ek: bytes) -> tuple[bytes, bytes]:
+        if PQC_LIB is None:
+            raise RuntimeError("libslyther_pqc.so not built")
+        ct_len = PQC_LIB.spqc_mlkem1024_ct_len()
+        _ek, ek_ptr = as_u8_ptr(ek)
+        ct_buf = (ctypes.c_uint8 * ct_len)()
+        ss_buf = (ctypes.c_uint8 * 32)()
+        if PQC_LIB.spqc_mlkem1024_encaps(ek_ptr, ct_buf, ss_buf) != 0:
+            raise RuntimeError("ML-KEM-1024 encapsulate failed")
+        return bytes(ct_buf), bytes(ss_buf)
+
+    @staticmethod
+    def decapsulate(dk: bytes, ct: bytes) -> bytes:
+        if PQC_LIB is None:
+            raise RuntimeError("libslyther_pqc.so not built")
+        _dk, dk_ptr = as_u8_ptr(dk)
+        _ct, ct_ptr = as_u8_ptr(ct)
+        ss_buf = (ctypes.c_uint8 * 32)()
+        if PQC_LIB.spqc_mlkem1024_decaps(dk_ptr, ct_ptr, ss_buf) != 0:
+            raise RuntimeError("ML-KEM-1024 decapsulate failed")
+        return bytes(ss_buf)
 
 
 def combine_dual_kem_secrets(

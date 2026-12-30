@@ -15,6 +15,7 @@ MATURITY_TIERS: dict[str, MaturityTier] = {
     "hmac-sha512": "production_native",
     "ed25519": "production_native",
     "secp256k1": "production_native",
+    "ml-kem-1024": "production_native",
     "ml-dsa-87": "production_native",
     "slh-dsa-shake-256f": "production_native",
     "dual-kem-combiner": "production_native",

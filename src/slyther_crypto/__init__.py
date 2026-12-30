@@ -13,6 +13,7 @@ from slyther_crypto.kdf import hkdf_sha256, hkdf_sha512, hmac_sha512, verify_hma
 from slyther_crypto.maturity import MATURITY_TIERS, MaturityTier, get_maturity_tier
 from slyther_crypto.pqc import (
     MLDSA87,
+    MLKEM1024,
     SLHDSA,
     build_hybrid_dual_sig_transcript,
     combine_dual_kem_secrets,
@@ -29,6 +30,7 @@ __all__ = [
     "Ed25519Signer",
     "MATURITY_TIERS",
     "MLDSA87",
+    "MLKEM1024",
     "MaturityTier",
     "SLHDSA",
     "Secp256k1Signer",

@@ -239,6 +239,7 @@ def test_universal_token_wrap_all_standards(std: str) -> None:
 
 def test_maturity_tiers() -> None:
     assert sc.get_maturity_tier("aes-256-gcm") == "production_native"
+    assert sc.get_maturity_tier("ml-kem-1024") == "production_native"
     assert sc.get_maturity_tier("ml-dsa-87") == "production_native"
     assert sc.get_maturity_tier("slh-dsa-shake-256f") == "production_native"
     assert sc.get_maturity_tier("token-wrap") == "production_native"
@@ -248,3 +249,20 @@ def test_maturity_tiers() -> None:
     assert sc.hashes.IS_REFERENCE_PROTOTYPE is True
     assert sc.stateful_sigs.IS_REFERENCE_PROTOTYPE is True
     assert sc.pqc_engines.IS_REFERENCE_PROTOTYPE is True
+
+
+def test_live_rust_mlkem1024_end_to_end() -> None:
+    ek, dk = sc.MLKEM1024.keypair()
+    ct, ss_sender = sc.MLKEM1024.encapsulate(ek)
+    ss_receiver = sc.MLKEM1024.decapsulate(dk, ct)
+    assert len(ss_sender) == 32
+    assert ss_sender == ss_receiver
+
+    # Derive AES-256-GCM key via HKDF-SHA512 and encrypt/decrypt
+    aead_key = sc.hkdf_sha512(ss_sender, 32, info=b"MLKEM1024-AES256GCM")
+    nonce, enc, tag = sc.encrypt(aead_key, b"quantum-safe-payload", algorithm="aes-256-gcm")
+    assert sc.decrypt(aead_key, nonce, enc, tag, algorithm="aes-256-gcm") == b"quantum-safe-payload"
+
+    # Implicit-rejection: tampered ciphertext yields a different shared secret
+    bad_ct = bytes([ct[0] ^ 0xFF]) + ct[1:]
+    assert sc.MLKEM1024.decapsulate(dk, bad_ct) != ss_sender

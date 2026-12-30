@@ -1,3 +1,5 @@
+use fips203::ml_kem_1024::{self, CT_LEN as KEM_CT_LEN, DK_LEN as KEM_DK_LEN, EK_LEN as KEM_EK_LEN};
+use fips203::traits::{Decaps as KemDecaps, Encaps as KemEncaps, KeyGen as KemKeyGen, SerDes as KemSerDes};
 use fips204::ml_dsa_87::{self, PK_LEN as MLDSA_PK_LEN, SIG_LEN as MLDSA_SIG_LEN, SK_LEN as MLDSA_SK_LEN};
 use fips204::traits::{SerDes as Pqc204SerDes, Signer as Pqc204Signer, Verifier as Pqc204Verifier};
 use fips205::slh_dsa_shake_256f::{
@@ -205,4 +207,97 @@ pub extern "C" fn spqc_slhdsa_verify(
     } else {
         0
     }
+}
+
+#[no_mangle]
+pub extern "C" fn spqc_mlkem1024_ek_len() -> usize {
+    KEM_EK_LEN
+}
+
+#[no_mangle]
+pub extern "C" fn spqc_mlkem1024_dk_len() -> usize {
+    KEM_DK_LEN
+}
+
+#[no_mangle]
+pub extern "C" fn spqc_mlkem1024_ct_len() -> usize {
+    KEM_CT_LEN
+}
+
+#[no_mangle]
+pub extern "C" fn spqc_mlkem1024_keygen(ek_out: *mut u8, dk_out: *mut u8) -> i32 {
+    if ek_out.is_null() || dk_out.is_null() {
+        return -1;
+    }
+    let Ok((ek, dk)) = ml_kem_1024::KG::try_keygen_with_rng(&mut OsRng) else {
+        return -1;
+    };
+    let ek_bytes = ek.into_bytes();
+    let dk_bytes = dk.into_bytes();
+    unsafe {
+        std::ptr::copy_nonoverlapping(ek_bytes.as_ptr(), ek_out, KEM_EK_LEN);
+        std::ptr::copy_nonoverlapping(dk_bytes.as_ptr(), dk_out, KEM_DK_LEN);
+    }
+    0
+}
+
+#[no_mangle]
+pub extern "C" fn spqc_mlkem1024_encaps(
+    ek_ptr: *const u8,
+    ct_out: *mut u8,
+    ss_out32: *mut u8,
+) -> i32 {
+    if ek_ptr.is_null() || ct_out.is_null() || ss_out32.is_null() {
+        return -1;
+    }
+    let ek_slice = unsafe { slice::from_raw_parts(ek_ptr, KEM_EK_LEN) };
+    let Ok(ek_arr): Result<[u8; KEM_EK_LEN], _> = ek_slice.try_into() else {
+        return -1;
+    };
+    let Ok(ek) = ml_kem_1024::EncapsKey::try_from_bytes(ek_arr) else {
+        return -1;
+    };
+    let Ok((ss, ct)) = ek.try_encaps_with_rng(&mut OsRng) else {
+        return -1;
+    };
+    let ss_bytes = ss.into_bytes();
+    let ct_bytes = ct.into_bytes();
+    unsafe {
+        std::ptr::copy_nonoverlapping(ct_bytes.as_ptr(), ct_out, KEM_CT_LEN);
+        std::ptr::copy_nonoverlapping(ss_bytes.as_ptr(), ss_out32, 32);
+    }
+    0
+}
+
+#[no_mangle]
+pub extern "C" fn spqc_mlkem1024_decaps(
+    dk_ptr: *const u8,
+    ct_ptr: *const u8,
+    ss_out32: *mut u8,
+) -> i32 {
+    if dk_ptr.is_null() || ct_ptr.is_null() || ss_out32.is_null() {
+        return -1;
+    }
+    let dk_slice = unsafe { slice::from_raw_parts(dk_ptr, KEM_DK_LEN) };
+    let Ok(dk_arr): Result<[u8; KEM_DK_LEN], _> = dk_slice.try_into() else {
+        return -1;
+    };
+    let Ok(dk) = ml_kem_1024::DecapsKey::try_from_bytes(dk_arr) else {
+        return -1;
+    };
+    let ct_slice = unsafe { slice::from_raw_parts(ct_ptr, KEM_CT_LEN) };
+    let Ok(ct_arr): Result<[u8; KEM_CT_LEN], _> = ct_slice.try_into() else {
+        return -1;
+    };
+    let Ok(ct) = ml_kem_1024::CipherText::try_from_bytes(ct_arr) else {
+        return -1;
+    };
+    let Ok(ss) = dk.try_decaps(&ct) else {
+        return -1;
+    };
+    let ss_bytes = ss.into_bytes();
+    unsafe {
+        std::ptr::copy_nonoverlapping(ss_bytes.as_ptr(), ss_out32, 32);
+    }
+    0
 }
