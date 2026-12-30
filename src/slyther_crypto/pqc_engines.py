@@ -1,6 +1,12 @@
-"""Post-quantum KEM and signature reference engines (ML-KEM, NTRU, MAYO, SQIsign)."""
+"""Reference post-quantum KEM and signature prototypes (ML-KEM, NTRU, MAYO, SQIsign).
+
+Note: These are pure-Python reference prototypes; use MLDSA87 and SLHDSA in slyther_crypto.pqc
+for live Rust FIPS 204/205 signatures.
+"""
 
 from __future__ import annotations
+
+IS_REFERENCE_PROTOTYPE = True
 
 import hashlib
 import secrets

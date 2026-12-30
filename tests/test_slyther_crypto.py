@@ -235,3 +235,16 @@ def test_universal_token_wrap_all_standards(std: str) -> None:
     assert env.commitment32_hex.startswith("0x") and len(env.commitment32_hex) == 66
     assert env.commitment64_hex.startswith("0x") and len(env.commitment64_hex) == 130
     assert sc.verify_token_wrap(env, mldsa87_pk=pk_m, slhdsa_pk=pk_s)
+
+
+def test_maturity_tiers() -> None:
+    assert sc.get_maturity_tier("aes-256-gcm") == "production_native"
+    assert sc.get_maturity_tier("ml-dsa-87") == "production_native"
+    assert sc.get_maturity_tier("slh-dsa-shake-256f") == "production_native"
+    assert sc.get_maturity_tier("token-wrap") == "production_native"
+
+    assert sc.get_maturity_tier("ntru-reference") == "reference_prototype"
+    assert sc.get_maturity_tier("xmss") == "reference_prototype"
+    assert sc.hashes.IS_REFERENCE_PROTOTYPE is True
+    assert sc.stateful_sigs.IS_REFERENCE_PROTOTYPE is True
+    assert sc.pqc_engines.IS_REFERENCE_PROTOTYPE is True

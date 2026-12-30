@@ -10,6 +10,7 @@ from slyther_crypto.benchmarks import (
     recommend_suite,
 )
 from slyther_crypto.kdf import hkdf_sha256, hkdf_sha512, hmac_sha512, verify_hmac_sha512
+from slyther_crypto.maturity import MATURITY_TIERS, MaturityTier, get_maturity_tier
 from slyther_crypto.pqc import (
     MLDSA87,
     SLHDSA,
@@ -26,7 +27,9 @@ __all__ = [
     "BENCHMARK_SUMMARY",
     "CryptoSuite",
     "Ed25519Signer",
+    "MATURITY_TIERS",
     "MLDSA87",
+    "MaturityTier",
     "SLHDSA",
     "Secp256k1Signer",
     "TokenWrapEnvelope",
@@ -38,6 +41,7 @@ __all__ = [
     "dual_sign_and_commit",
     "encrypt",
     "generate_key",
+    "get_maturity_tier",
     "hashes",
     "hkdf_sha256",
     "hkdf_sha512",

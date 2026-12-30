@@ -1,6 +1,11 @@
-"""Lightweight, parallel, and ZK-friendly hash engines promoted from verified integrations."""
+"""Reference/benchmark hash prototypes (Ascon, KangarooTwelve, Rescue-Prime).
+
+Note: These are pure-Python reference prototypes, not constant-time FIPS-certified implementations.
+"""
 
 from __future__ import annotations
+
+IS_REFERENCE_PROTOTYPE = True
 
 import hashlib
 import hmac

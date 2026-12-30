@@ -75,3 +75,20 @@
 - **`PostQuantumERC721` (`PQNFT`):** `0x900DD95059D51257E067153331fbe2b24d01984E` (`totalSupply = 3`; Token `#3` minted with 64-byte ML-DSA-87 + SLH-DSA dual-header commitment, tx `0x1650fcbdb7c9a9e0ec8bfd202db45db612cbd6ad4bf12b7e4e37478900c8d0d5`)
 - **`PostQuantumERC20` (`PQT`):** `0xe1eb32f448327180167d00d4d01E56D586e94414` (`totalSupply = 2,000 PQT`)
 - **`PostQuantumWETH` (`PQWETH`):** `0x4B69a81F37bfd1F386fC71316F993e13cD7457ee` (`0.005 ETH` locked 1:1, wrapped via `depositWithDualSig`, transferred to Trust Wallet, tx `0x77d9f782daaf5735d1e262996a96f1c19ac0713df61e18a810762c308eade0cb`)
+
+---
+
+## 5. Maturity Tiers, Architecture Scope & Pre-Mainnet Checklist
+
+### 5.1 Production Native vs. Reference Prototypes (`slyther_crypto.maturity`)
+- **`production_native`:** `AES-256-GCM`, `ChaCha20-Poly1305`, `HKDF-SHA512/256`, `HMAC-SHA512` (OpenSSL 3.x via `libslyther_crypto.so`), `ML-DSA-87` (`fips204`), `SLH-DSA-SHAKE-256f` (`fips205` via `libslyther_pqc.so`), `Ed25519` & `secp256k1` (`cryptography`), and `token_wrap`.
+- **`reference_prototype`:** `AsconEngine`, `KangarooTwelveEngine`, `RescuePrimeEngine`, `LMSHSSEngine`, `XMSSEngine`, `MLKEMKyberEngine`, `NTRULatticeEngine`, `MAYOMultivariateEngine`, `SQIsignIsogenyEngine`, and `algo_engines` (pure-Python reference/benchmark implementations, not constant-time FIPS-certified C/Rust).
+
+### 5.2 EVM Layer Security Boundary
+`PQWETH`, `PQWBTC`, and `PQNFT` are **PQC-attested 1:1 asset wrappers**: they anchor compact 32/64-byte **ML-DSA-87 + SLH-DSA** commitments on-chain for verifiable off-chain auditability, while Ethereum L1/L2 account transactions (`msg.sender`) remain ECDSA.
+
+### 5.3 Pre-Mainnet Operational Checklist
+- [ ] Push `main` to GitHub (`Clearanc3turbo/slyther-analyzer` or `dreid666/slyther-analyzer`) to trigger CI workflows.
+- [ ] Rotate any RPC API keys shared during testnet development before Mainnet use.
+- [ ] Verify contract sources on Etherscan / Basescan (`forge verify-contract`).
+- [ ] Complete an independent third-party Solidity security audit before locking Mainnet TVL.

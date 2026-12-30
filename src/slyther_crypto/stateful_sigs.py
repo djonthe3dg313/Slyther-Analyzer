@@ -1,6 +1,11 @@
-"""Stateful hash-based digital signature engines (LMS/HSS and XMSS)."""
+"""Reference stateful hash-based signature prototypes (LMS/HSS and XMSS).
+
+Note: These are pure-Python reference prototypes, not constant-time production implementations.
+"""
 
 from __future__ import annotations
+
+IS_REFERENCE_PROTOTYPE = True
 
 import hashlib
 import secrets
