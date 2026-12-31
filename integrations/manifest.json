@@ -443,6 +443,13 @@
       "layer": "cryptography-reference",
       "runtime": "reference_only",
       "path": "mlkem_kyber_encryption_engine"
+    },
+    {
+      "id": "algo-qft-syk-holographic-phase",
+      "name": "Quantum Fourier Transform with SYK Phase Estimation (QFT-SPE)",
+      "layer": "algorithm-reference",
+      "runtime": "reference_only",
+      "path": "algo_qft_syk_holographic_phase"
     }
   ]
 }

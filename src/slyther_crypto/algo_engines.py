@@ -57,6 +57,36 @@ ALGO_BENCHMARKS: dict[str, AlgoEngineSpec] = {
         throughput_ops_sec=54500.0,
         p50_us=15.1,
     ),
+    "algo_qft_syk_holographic_phase": AlgoEngineSpec(
+        slug="algo_qft_syk_holographic_phase",
+        name="Quantum Fourier Transform with SYK Phase Estimation (QFT-SPE)",
+        throughput_ops_sec=50159.90,
+        p50_us=14.28,
+    ),
+    "algo_qae_variational_option_pricer": AlgoEngineSpec(
+        slug="algo_qae_variational_option_pricer",
+        name="Variational Option & Risk Pricer (QAE-VORP)",
+        throughput_ops_sec=49487.18,
+        p50_us=14.34,
+    ),
+    "algo_qaoa_zeno_lattice": AlgoEngineSpec(
+        slug="algo_qaoa_zeno_lattice",
+        name="QAOA with Zeno Coherence Locking (QAOA-ZCL)",
+        throughput_ops_sec=55141.64,
+        p50_us=14.20,
+    ),
+    "algo_qec_surface_braid_syndrome": AlgoEngineSpec(
+        slug="algo_qec_surface_braid_syndrome",
+        name="Surface Code Braid Syndrome Decoder (QEC-SBSD)",
+        throughput_ops_sec=44011.27,
+        p50_us=22.44,
+    ),
+    "algo_lotus_pqc_6layer_31gate_engine": AlgoEngineSpec(
+        slug="algo_lotus_pqc_6layer_31gate_engine",
+        name="Lotus PQC 6-Layer 31-Gate Engine",
+        throughput_ops_sec=48000.0,
+        p50_us=16.0,
+    ),
 }
 
 

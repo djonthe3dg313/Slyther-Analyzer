@@ -1,0 +1,20 @@
+{
+  "slug": "algo_qft_syk_holographic_phase",
+  "name": "Quantum Fourier Transform with SYK Phase Estimation (QFT-SPE)",
+  "type": "Quantum Algorithm",
+  "components": [
+    "Quantum Fourier Transform",
+    "SYK Kagome Phase Oracle"
+  ],
+  "total_ops": 50000,
+  "duration_sec": 0.996812202000001,
+  "throughput_ops_sec": 50159.89962771338,
+  "invariant_violations": 0,
+  "min_us": 13.683,
+  "mean_us": 146.69010758000002,
+  "p50_us": 14.278,
+  "p95_us": 31.517,
+  "p99_us": 45.31967000000014,
+  "max_us": 330509.962,
+  "verification_status": "VERIFIED - PERFECT 100% (0 INVARIANT DRIFT)"
+}

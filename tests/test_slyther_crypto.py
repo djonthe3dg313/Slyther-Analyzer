@@ -391,4 +391,8 @@ def test_component_registry_and_mlkem_delegation() -> None:
     xmss = sc.instantiate_component("xmss", tree_height=3)
     assert xmss.backend == "native_rust"
 
+    for algo_name in ("algo-qft-syk", "algo-qae-vorp", "algo-qaoa-zcl", "algo-qec-sbsd", "algo-lotus"):
+        eng = sc.instantiate_component(algo_name, dims=8)
+        assert eng.verify_unit_norm(eng.step(42)) is True
+
 
