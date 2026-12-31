@@ -779,3 +779,70 @@ pub unsafe extern "C" fn spe_sqisign_verify(
     let expected = sha3_512(&buf);
     if sig.ct_eq(&expected).unwrap_u8() == 1 { 1 } else { 0 }
 }
+
+// --- QKD BB84 ---
+#[no_mangle]
+pub unsafe extern "C" fn spe_qkd_bb84_simulate(
+    num_bits: u32,
+    eavesdropping_ratio: f64,
+    entropy: *const u8,
+    entropy_len: usize,
+    out_qber: *mut f64,
+    out_sifted_len: *mut u32,
+    out_key32: *mut u8,
+) -> i32 {
+    if num_bits < 16 || entropy.is_null() || entropy_len < 32 || out_qber.is_null() || out_sifted_len.is_null() || out_key32.is_null() {
+        return -1;
+    }
+    let ent_slice = slice::from_raw_parts(entropy, entropy_len);
+    let n = num_bits as usize;
+    let mut rng_buf = vec![0u8; n * 6];
+    shake256(ent_slice, &mut rng_buf);
+
+    let mut sifted_alice = Vec::with_capacity(n);
+    let mut sifted_bob = Vec::with_capacity(n);
+
+    for i in 0..n {
+        let alice_bit = rng_buf[i * 6] & 1;
+        let mut bit = alice_bit;
+        let base = rng_buf[i * 6 + 1] & 1;
+        let bob_base = rng_buf[i * 6 + 2] & 1;
+        let eve_roll = (rng_buf[i * 6 + 3] as f64) / 256.0;
+        let eve_base = rng_buf[i * 6 + 4] & 1;
+        let rand_bit = rng_buf[i * 6 + 5] & 1;
+
+        if eve_roll < eavesdropping_ratio && eve_base != base {
+            bit = rand_bit;
+        }
+        let bob_bit = if bob_base == base { bit } else { rand_bit };
+        if base == bob_base {
+            sifted_alice.push(alice_bit);
+            sifted_bob.push(bob_bit);
+        }
+    }
+
+    let sifted_len = sifted_alice.len();
+    *out_sifted_len = sifted_len as u32;
+    let sample_size = (sifted_len / 5).max(1);
+    let mut errors = 0usize;
+    for idx in 0..sample_size.min(sifted_len) {
+        if sifted_alice[idx] != sifted_bob[idx] {
+            errors += 1;
+        }
+    }
+    let qber = (errors as f64) / (sample_size as f64);
+    *out_qber = qber;
+
+    if qber > 0.11 || sifted_len <= sample_size {
+        return 0;
+    }
+
+    let key_alice = &sifted_alice[sample_size..];
+    let mut pa_in = Vec::with_capacity(key_alice.len() + 4);
+    pa_in.extend_from_slice(key_alice);
+    pa_in.extend_from_slice(&(key_alice.len() as u32).to_be_bytes());
+    let final_key = sha3_256(&pa_in);
+    slice::from_raw_parts_mut(out_key32, 32).copy_from_slice(&final_key);
+    1
+}
+

@@ -395,4 +395,14 @@ def test_component_registry_and_mlkem_delegation() -> None:
         eng = sc.instantiate_component(algo_name, dims=8)
         assert eng.verify_unit_norm(eng.step(42)) is True
 
+    qkd = sc.instantiate_component("qkd-bb84", num_bits=512)
+    assert qkd.backend == "native_rust"
+    res_ok = qkd.simulate_qkd_session(eavesdropping_ratio=0.0)
+    assert res_ok["status"] == "SUCCESS"
+    assert res_ok["qber"] == 0.0
+    assert len(res_ok["final_key"]) == 32
+    res_eve = qkd.simulate_qkd_session(eavesdropping_ratio=1.0)
+    assert res_eve["status"] == "ABORTED_EAVESDROPPING_DETECTED"
+    assert res_eve["final_key"] is None
+
 

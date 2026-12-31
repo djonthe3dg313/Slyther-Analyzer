@@ -450,6 +450,13 @@
       "layer": "algorithm-reference",
       "runtime": "reference_only",
       "path": "algo_qft_syk_holographic_phase"
+    },
+    {
+      "id": "qkd-bb84-engine",
+      "name": "QKD BB84 Quantum Key Distribution Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "qkd_bb84_quantum_key_distribution_engine"
     }
   ]
 }

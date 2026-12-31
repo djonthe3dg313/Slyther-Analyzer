@@ -32,6 +32,7 @@ MATURITY_TIERS: dict[str, MaturityTier] = {
     "ntru-reference": "native_library",
     "mayo-reference": "native_library",
     "sqisign-reference": "native_library",
+    "qkd-bb84": "native_library",
 }
 
 

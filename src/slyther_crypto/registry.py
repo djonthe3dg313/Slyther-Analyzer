@@ -15,6 +15,7 @@ from slyther_crypto.pqc_engines import (
     NTRULatticeEngine,
     SQIsignIsogenyEngine,
 )
+from slyther_crypto.qkd import QKDBB84Engine
 from slyther_crypto.stateful_sigs import LMSHSSEngine, XMSSEngine
 
 ComponentCategory = Literal["pqc", "hash", "stateful_sig", "algo_kernel"]
@@ -215,6 +216,14 @@ def _build_registry() -> dict[str, ComponentSpec]:
             backend="native_rust",
             description="SQIsign compact signature library (lean Rust libslyther_pqc_extra.so)",
             factory=SQIsignIsogenyEngine,
+        ),
+        ComponentSpec(
+            name="qkd-bb84",
+            category="pqc",
+            maturity=get_maturity_tier("qkd-bb84"),
+            backend="native_rust",
+            description="QKD BB84 quantum key distribution protocol library (lean Rust libslyther_pqc_extra.so)",
+            factory=QKDBB84Engine,
         ),
     ]
     return {s.name: s for s in specs}

@@ -95,6 +95,17 @@ def _load_extra_lib() -> ctypes.CDLL | None:
     lib.spe_sqisign_verify.argtypes = [u8_ptr, u8_ptr, ctypes.c_size_t, u8_ptr]
     lib.spe_sqisign_verify.restype = ctypes.c_int
 
+    lib.spe_qkd_bb84_simulate.argtypes = [
+        ctypes.c_uint32,
+        ctypes.c_double,
+        u8_ptr,
+        ctypes.c_size_t,
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_uint32),
+        u8_ptr,
+    ]
+    lib.spe_qkd_bb84_simulate.restype = ctypes.c_int
+
     return lib
 
 
