@@ -1,0 +1,18 @@
+[package]
+name = "slyther_pqc_extra"
+version = "1.0.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+sha3 = "0.10.9"
+subtle = "2.6.1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

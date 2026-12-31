@@ -364,21 +364,21 @@ def test_component_registry_and_mlkem_delegation() -> None:
     assert ss1 == ss2
 
     mayo = sc.instantiate_component("mayo-reference")
-    assert mayo.backend == "native_cpp23"
+    assert mayo.backend == "native_rust"
     mpk, msk = mayo.generate_keypair()
     msig = mayo.sign(msk, b"hello")
     assert mayo.verify(mpk, b"hello", msig) is True
     assert mayo.verify(mpk, b"evil", msig) is False
 
     sqi = sc.instantiate_component("sqisign-reference")
-    assert sqi.backend == "native_cpp23"
+    assert sqi.backend == "native_rust"
     spk, ssk = sqi.generate_keypair()
     ssig = sqi.sign(ssk, b"sqi-msg")
     assert sqi.verify(spk, b"sqi-msg", ssig) is True
     assert sqi.verify(spk, b"sqi-bad", ssig) is False
 
     ntru = sc.instantiate_component("ntru-reference")
-    assert ntru.backend == "native_cpp23"
+    assert ntru.backend == "native_rust"
     npk, nsk = ntru.generate_keypair()
     nct, nss1 = ntru.encapsulate(npk)
     nss2 = ntru.decapsulate(nsk, nct)
@@ -387,8 +387,8 @@ def test_component_registry_and_mlkem_delegation() -> None:
     assert ntru.decapsulate(nsk, bad_nct) != nss1
 
     lms = sc.instantiate_component("lms-hss", height=3)
-    assert lms.backend == "native_cpp23"
+    assert lms.backend == "native_rust"
     xmss = sc.instantiate_component("xmss", tree_height=3)
-    assert xmss.backend == "native_cpp23"
+    assert xmss.backend == "native_rust"
 
 

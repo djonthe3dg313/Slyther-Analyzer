@@ -6,7 +6,9 @@ import ctypes
 from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_DEFAULT_EXTRA_LIB = _REPO_ROOT / "native" / "slyther_pqc_extra" / "libslyther_pqc_extra.so"
+_RUST_EXTRA_LIB = _REPO_ROOT / "native" / "slyther_pqc_extra_rs" / "target" / "release" / "libslyther_pqc_extra.so"
+_CPP_EXTRA_LIB = _REPO_ROOT / "native" / "slyther_pqc_extra" / "libslyther_pqc_extra.so"
+_DEFAULT_EXTRA_LIB = _RUST_EXTRA_LIB if _RUST_EXTRA_LIB.exists() else _CPP_EXTRA_LIB
 
 
 def _load_extra_lib() -> ctypes.CDLL | None:
@@ -100,4 +102,6 @@ PQC_EXTRA_LIB: ctypes.CDLL | None = _load_extra_lib()
 
 
 def pqc_extra_backend_name() -> str:
-    return "native_cpp23" if PQC_EXTRA_LIB is not None else "python_fallback"
+    if PQC_EXTRA_LIB is None:
+        return "python_fallback"
+    return "native_rust" if _DEFAULT_EXTRA_LIB == _RUST_EXTRA_LIB else "native_cpp23"
