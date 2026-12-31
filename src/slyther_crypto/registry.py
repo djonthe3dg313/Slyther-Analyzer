@@ -1,0 +1,210 @@
+"""Unified component resource registry for slyther_crypto libraries."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Callable, Literal
+
+from slyther_crypto.algo_engines import UnitNormKernelEngine
+from slyther_crypto.hashes import AsconEngine, KangarooTwelveEngine, RescuePrimeEngine
+from slyther_crypto.maturity import MaturityTier, get_maturity_tier
+from slyther_crypto.pqc import MLDSA87, MLKEM1024, SLHDSA
+from slyther_crypto.pqc_engines import (
+    MAYOMultivariateEngine,
+    MLKEMKyberEngine,
+    NTRULatticeEngine,
+    SQIsignIsogenyEngine,
+)
+from slyther_crypto.stateful_sigs import LMSHSSEngine, XMSSEngine
+
+ComponentCategory = Literal["pqc", "hash", "stateful_sig", "algo_kernel"]
+
+
+@dataclass(frozen=True)
+class ComponentSpec:
+    name: str
+    category: ComponentCategory
+    maturity: MaturityTier
+    backend: str
+    description: str
+    factory: Callable[..., Any]
+
+
+def _build_registry() -> dict[str, ComponentSpec]:
+    specs = [
+        ComponentSpec(
+            name="ml-kem-1024",
+            category="pqc",
+            maturity=get_maturity_tier("ml-kem-1024"),
+            backend="native_rust_fips203",
+            description="NIST FIPS 203 ML-KEM-1024 key encapsulation",
+            factory=lambda: MLKEM1024,
+        ),
+        ComponentSpec(
+            name="ml-dsa-87",
+            category="pqc",
+            maturity=get_maturity_tier("ml-dsa-87"),
+            backend="native_rust_fips204",
+            description="NIST FIPS 204 ML-DSA-87 digital signature",
+            factory=lambda: MLDSA87,
+        ),
+        ComponentSpec(
+            name="slh-dsa-shake-256f",
+            category="pqc",
+            maturity=get_maturity_tier("slh-dsa-shake-256f"),
+            backend="native_rust_fips205",
+            description="NIST FIPS 205 SLH-DSA-SHAKE-256f stateless hash signature",
+            factory=lambda: SLHDSA,
+        ),
+        ComponentSpec(
+            name="ascon",
+            category="hash",
+            maturity=get_maturity_tier("ascon"),
+            backend="native_cpp23",
+            description="Ascon-Hash and Ascon-128 AEAD (C++23 libslyther_algos.so)",
+            factory=AsconEngine,
+        ),
+        ComponentSpec(
+            name="kangarootwelve",
+            category="hash",
+            maturity=get_maturity_tier("kangarootwelve"),
+            backend="native_cpp23",
+            description="KangarooTwelve parallel tree hash (C++23/OpenSSL EVP_shake128)",
+            factory=KangarooTwelveEngine,
+        ),
+        ComponentSpec(
+            name="rescue-prime",
+            category="hash",
+            maturity=get_maturity_tier("rescue-prime"),
+            backend="native_cpp23",
+            description="Rescue-Prime ZK hash over Goldilocks prime field (C++23)",
+            factory=RescuePrimeEngine,
+        ),
+        ComponentSpec(
+            name="algo-cg-tss",
+            category="algo_kernel",
+            maturity=get_maturity_tier("algo-engines"),
+            backend="native_cpp23",
+            description="Cayley-Grover unit-norm harmonic kernel (C++23)",
+            factory=lambda dims=8: UnitNormKernelEngine("algo_cg_tss_cayley_grover", dims=dims),
+        ),
+        ComponentSpec(
+            name="algo-qlta-18d",
+            category="algo_kernel",
+            maturity=get_maturity_tier("algo-engines"),
+            backend="native_cpp23",
+            description="QLTA 18D unit-norm attention kernel (C++23)",
+            factory=lambda dims=8: UnitNormKernelEngine("algo_qlta_18d_attention", dims=dims),
+        ),
+        ComponentSpec(
+            name="algo-qmc-hmae",
+            category="algo_kernel",
+            maturity=get_maturity_tier("algo-engines"),
+            backend="native_cpp23",
+            description="QMC HMAE amplitude kernel (C++23)",
+            factory=lambda dims=8: UnitNormKernelEngine("algo_qmc_hmae_amplitude", dims=dims),
+        ),
+        ComponentSpec(
+            name="algo-qsvm-topo",
+            category="algo_kernel",
+            maturity=get_maturity_tier("algo-engines"),
+            backend="native_cpp23",
+            description="QSVM topological kernel (C++23)",
+            factory=lambda dims=8: UnitNormKernelEngine("algo_qsvm_topological_kernel", dims=dims),
+        ),
+        ComponentSpec(
+            name="algo-syk-culw",
+            category="algo_kernel",
+            maturity=get_maturity_tier("algo-engines"),
+            backend="native_cpp23",
+            description="SYK CULW PUF walk kernel (C++23)",
+            factory=lambda dims=8: UnitNormKernelEngine("algo_syk_culw_puf_walk", dims=dims),
+        ),
+        ComponentSpec(
+            name="algo-zg-vple",
+            category="algo_kernel",
+            maturity=get_maturity_tier("algo-engines"),
+            backend="native_cpp23",
+            description="ZG VPLE eigensolver kernel (C++23)",
+            factory=lambda dims=8: UnitNormKernelEngine("algo_zg_vple_eigensolver", dims=dims),
+        ),
+        ComponentSpec(
+            name="lms-hss",
+            category="stateful_sig",
+            maturity=get_maturity_tier("lms-hss"),
+            backend="python_lamport_merkle",
+            description="Stateful LMS/HSS Merkle signature component with state export",
+            factory=LMSHSSEngine,
+        ),
+        ComponentSpec(
+            name="xmss",
+            category="stateful_sig",
+            maturity=get_maturity_tier("xmss"),
+            backend="python_wots_merkle",
+            description="Stateful XMSS WOTS+ Merkle signature component",
+            factory=XMSSEngine,
+        ),
+        ComponentSpec(
+            name="ml-kem-component",
+            category="pqc",
+            maturity=get_maturity_tier("ml-kem-reference"),
+            backend="native_rust_fips203_or_ref",
+            description="ML-KEM wrapper (delegates ML-KEM-1024 to Rust FIPS 203)",
+            factory=MLKEMKyberEngine,
+        ),
+        ComponentSpec(
+            name="ntru-reference",
+            category="pqc",
+            maturity=get_maturity_tier("ntru-reference"),
+            backend="reference_python",
+            description="NTRU lattice KEM reference component",
+            factory=NTRULatticeEngine,
+        ),
+        ComponentSpec(
+            name="mayo-reference",
+            category="pqc",
+            maturity=get_maturity_tier("mayo-reference"),
+            backend="reference_python",
+            description="MAYO multivariate signature reference component",
+            factory=MAYOMultivariateEngine,
+        ),
+        ComponentSpec(
+            name="sqisign-reference",
+            category="pqc",
+            maturity=get_maturity_tier("sqisign-reference"),
+            backend="reference_python",
+            description="SQIsign isogeny signature reference component",
+            factory=SQIsignIsogenyEngine,
+        ),
+    ]
+    return {s.name: s for s in specs}
+
+
+COMPONENT_REGISTRY: dict[str, ComponentSpec] = _build_registry()
+
+
+def list_components(
+    *,
+    category: ComponentCategory | None = None,
+    maturity: MaturityTier | None = None,
+) -> list[ComponentSpec]:
+    """List registered slyther_crypto component libraries, optionally filtered."""
+    items = list(COMPONENT_REGISTRY.values())
+    if category is not None:
+        items = [s for s in items if s.category == category]
+    if maturity is not None:
+        items = [s for s in items if s.maturity == maturity]
+    return items
+
+
+def get_component(name: str) -> ComponentSpec:
+    """Look up a registered component spec by name."""
+    key = name.lower()
+    if key not in COMPONENT_REGISTRY:
+        raise ValueError(f"Unknown component in registry: {name}")
+    return COMPONENT_REGISTRY[key]
+
+
+def instantiate_component(name: str, *args: Any, **kwargs: Any) -> Any:
+    """Instantiate a registered component library by name."""
+    return get_component(name).factory(*args, **kwargs)

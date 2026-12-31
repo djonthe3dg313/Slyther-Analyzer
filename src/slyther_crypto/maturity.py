@@ -1,13 +1,13 @@
-"""Explicit maturity classification separating production native primitives from reference prototypes."""
+"""Explicit maturity classification for slyther_crypto components."""
 
 from __future__ import annotations
 
 from typing import Literal
 
-MaturityTier = Literal["production_native", "reference_prototype"]
+MaturityTier = Literal["production_native", "native_library", "reference_prototype"]
 
 MATURITY_TIERS: dict[str, MaturityTier] = {
-    # Production-grade native OpenSSL 3.x & Rust FIPS 204/205 primitives
+    # Production-grade native OpenSSL 3.x & Rust FIPS 203/204/205 primitives
     "aes-256-gcm": "production_native",
     "chacha20-poly1305": "production_native",
     "hkdf-sha512": "production_native",
@@ -21,22 +21,23 @@ MATURITY_TIERS: dict[str, MaturityTier] = {
     "dual-kem-combiner": "production_native",
     "dual-sig-transcript": "production_native",
     "token-wrap": "production_native",
-    # Pure-Python reference / simulation prototypes (not constant-time FIPS-certified)
-    "ascon": "reference_prototype",
-    "kangarootwelve": "reference_prototype",
-    "rescue-prime": "reference_prototype",
+    # Compiled C++23 / OpenSSL 3.x native component libraries (libslyther_algos.so)
+    "ascon": "native_library",
+    "kangarootwelve": "native_library",
+    "rescue-prime": "native_library",
+    "algo-engines": "native_library",
+    # Structured Python component libraries (stateful & non-FIPS PQC prototypes)
     "lms-hss": "reference_prototype",
     "xmss": "reference_prototype",
     "ml-kem-reference": "reference_prototype",
     "ntru-reference": "reference_prototype",
     "mayo-reference": "reference_prototype",
     "sqisign-reference": "reference_prototype",
-    "algo-engines": "reference_prototype",
 }
 
 
 def get_maturity_tier(component: str) -> MaturityTier:
-    """Return whether a component is 'production_native' or 'reference_prototype'."""
+    """Return 'production_native', 'native_library', or 'reference_prototype'."""
     key = component.lower()
     if key not in MATURITY_TIERS:
         raise ValueError(f"Unknown component: {component}")

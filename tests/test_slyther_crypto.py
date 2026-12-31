@@ -270,11 +270,18 @@ def test_maturity_tiers() -> None:
     assert sc.get_maturity_tier("slh-dsa-shake-256f") == "production_native"
     assert sc.get_maturity_tier("token-wrap") == "production_native"
 
+    assert sc.get_maturity_tier("ascon") == "native_library"
+    assert sc.get_maturity_tier("kangarootwelve") == "native_library"
+    assert sc.get_maturity_tier("rescue-prime") == "native_library"
+    assert sc.get_maturity_tier("algo-engines") == "native_library"
+
     assert sc.get_maturity_tier("ntru-reference") == "reference_prototype"
     assert sc.get_maturity_tier("xmss") == "reference_prototype"
-    assert sc.hashes.IS_REFERENCE_PROTOTYPE is True
-    assert sc.stateful_sigs.IS_REFERENCE_PROTOTYPE is True
-    assert sc.pqc_engines.IS_REFERENCE_PROTOTYPE is True
+    assert sc.hashes.IS_NATIVE_LIBRARY is True
+    assert sc.hashes.IS_REFERENCE_PROTOTYPE is False
+    assert sc.algo_engines.IS_NATIVE_LIBRARY is True
+    assert sc.stateful_sigs.IS_COMPONENT_LIBRARY is True
+    assert sc.pqc_engines.IS_COMPONENT_LIBRARY is True
 
 
 def test_live_rust_mlkem1024_end_to_end() -> None:
@@ -292,3 +299,68 @@ def test_live_rust_mlkem1024_end_to_end() -> None:
     # Implicit-rejection: tampered ciphertext yields a different shared secret
     bad_ct = bytes([ct[0] ^ 0xFF]) + ct[1:]
     assert sc.MLKEM1024.decapsulate(dk, bad_ct) != ss_sender
+
+
+def test_native_algos_hashes_and_kernels() -> None:
+    ascon = sc.instantiate_component("ascon")
+    assert ascon.backend == "native_cpp23"
+    assert len(ascon.hash(b"slyther-ascon", 32)) == 32
+    ct, tag = ascon.encrypt(b"0" * 16, b"1" * 16, b"aad", b"secret-msg")
+    assert ascon.decrypt(b"0" * 16, b"1" * 16, b"aad", ct, tag) == b"secret-msg"
+    with pytest.raises(ValueError):
+        ascon.decrypt(b"0" * 16, b"1" * 16, b"aad", ct, bytes([tag[0] ^ 0x01]) + tag[1:])
+
+    k12 = sc.instantiate_component("kangarootwelve", custom_string=b"SLYTHER")
+    assert k12.backend == "native_cpp23"
+    assert len(k12.hash(b"A" * 20000, 64)) == 64
+
+    rp = sc.instantiate_component("rescue-prime")
+    assert rp.backend == "native_cpp23"
+    out_rate = rp.hash_elements([1, 2, 3, 4])
+    assert len(out_rate) == rp.rate
+
+    algo = sc.instantiate_component("algo-cg-tss", dims=8)
+    assert algo.backend == "native_cpp23"
+    batch = algo.batch_step(0, 10)
+    assert len(batch) == 10
+    assert all(algo.verify_unit_norm(v) for v in batch)
+    bench = algo.run_benchmark(100)
+    assert bench["ops_per_sec"] > 0
+
+
+def test_stateful_sigs_tamper_and_persistence() -> None:
+    lms = sc.instantiate_component("lms-hss", height=3)
+    root, sk = lms.generate_keypair()
+    sig = lms.sign(sk, b"authentic-tx")
+    assert lms.verify(root, b"authentic-tx", sig) is True
+    assert lms.verify(root, b"tampered-tx", sig) is False
+
+    exported = lms.export_state(sk)
+    restored = lms.import_state(exported)
+    assert restored["index"] == 1
+    assert lms.remaining_signatures(restored) == 7
+
+    xmss = sc.instantiate_component("xmss", tree_height=3)
+    pk, xsk = xmss.generate_keypair()
+    xsig = xmss.sign(xsk, b"xmss-msg")
+    assert xmss.verify(pk, b"xmss-msg", xsig) is True
+    assert xmss.verify(pk, b"xmss-tampered", xsig) is False
+
+
+def test_component_registry_and_mlkem_delegation() -> None:
+    native_items = sc.list_components(maturity="native_library")
+    assert {c.name for c in native_items} >= {"ascon", "kangarootwelve", "rescue-prime", "algo-cg-tss"}
+
+    kem = sc.instantiate_component("ml-kem-component", level="ML-KEM-1024")
+    assert kem.backend == "native_rust_fips203"
+    pk, sk = kem.generate_keypair()
+    ct, ss1 = kem.encapsulate(pk)
+    ss2 = kem.decapsulate(sk, ct)
+    assert ss1 == ss2
+
+    mayo = sc.instantiate_component("mayo-reference")
+    mpk, msk = mayo.generate_keypair()
+    msig = mayo.sign(msk, b"hello")
+    assert mayo.verify(mpk, b"hello", msig) is True
+    assert mayo.verify(mpk, b"evil", msig) is False
+

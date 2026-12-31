@@ -1,6 +1,6 @@
 """Benchmark-driven cryptographic library for slyther-analyzer."""
 
-from slyther_crypto import algo_engines, hashes, pqc_engines, stateful_sigs, token_wrap
+from slyther_crypto import algo_engines, hashes, pqc_engines, registry, stateful_sigs, token_wrap
 from slyther_crypto._native import backend_name
 from slyther_crypto.aead import decrypt, encrypt, generate_key
 from slyther_crypto.benchmarks import (
@@ -21,6 +21,13 @@ from slyther_crypto.pqc import (
     pqc_backend_available,
     verify_dual_signature_commitment,
 )
+from slyther_crypto.registry import (
+    COMPONENT_REGISTRY,
+    ComponentSpec,
+    get_component,
+    instantiate_component,
+    list_components,
+)
 from slyther_crypto.signing import Ed25519Signer, Secp256k1Signer
 from slyther_crypto.token_wrap import (
     TokenWrapEnvelope,
@@ -32,6 +39,8 @@ from slyther_crypto.token_wrap import (
 
 __all__ = [
     "BENCHMARK_SUMMARY",
+    "COMPONENT_REGISTRY",
+    "ComponentSpec",
     "CryptoSuite",
     "Ed25519Signer",
     "MATURITY_TIERS",
@@ -51,15 +60,19 @@ __all__ = [
     "encrypt",
     "encrypt_token_wrap_note",
     "generate_key",
+    "get_component",
     "get_maturity_tier",
     "hashes",
     "hkdf_sha256",
     "hkdf_sha512",
     "hmac_sha512",
+    "instantiate_component",
+    "list_components",
     "load_signing_benchmarks",
     "pqc_backend_available",
     "pqc_engines",
     "recommend_suite",
+    "registry",
     "stateful_sigs",
     "token_wrap",
     "verify_dual_signature_commitment",
