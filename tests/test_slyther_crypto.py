@@ -274,14 +274,19 @@ def test_maturity_tiers() -> None:
     assert sc.get_maturity_tier("kangarootwelve") == "native_library"
     assert sc.get_maturity_tier("rescue-prime") == "native_library"
     assert sc.get_maturity_tier("algo-engines") == "native_library"
+    assert sc.get_maturity_tier("lms-hss") == "native_library"
+    assert sc.get_maturity_tier("xmss") == "native_library"
+    assert sc.get_maturity_tier("ntru-reference") == "native_library"
+    assert sc.get_maturity_tier("mayo-reference") == "native_library"
+    assert sc.get_maturity_tier("sqisign-reference") == "native_library"
 
-    assert sc.get_maturity_tier("ntru-reference") == "reference_prototype"
-    assert sc.get_maturity_tier("xmss") == "reference_prototype"
     assert sc.hashes.IS_NATIVE_LIBRARY is True
     assert sc.hashes.IS_REFERENCE_PROTOTYPE is False
     assert sc.algo_engines.IS_NATIVE_LIBRARY is True
-    assert sc.stateful_sigs.IS_COMPONENT_LIBRARY is True
-    assert sc.pqc_engines.IS_COMPONENT_LIBRARY is True
+    assert sc.stateful_sigs.IS_NATIVE_LIBRARY is True
+    assert sc.stateful_sigs.IS_REFERENCE_PROTOTYPE is False
+    assert sc.pqc_engines.IS_NATIVE_LIBRARY is True
+    assert sc.pqc_engines.IS_REFERENCE_PROTOTYPE is False
 
 
 def test_live_rust_mlkem1024_end_to_end() -> None:
@@ -359,8 +364,31 @@ def test_component_registry_and_mlkem_delegation() -> None:
     assert ss1 == ss2
 
     mayo = sc.instantiate_component("mayo-reference")
+    assert mayo.backend == "native_cpp23"
     mpk, msk = mayo.generate_keypair()
     msig = mayo.sign(msk, b"hello")
     assert mayo.verify(mpk, b"hello", msig) is True
     assert mayo.verify(mpk, b"evil", msig) is False
+
+    sqi = sc.instantiate_component("sqisign-reference")
+    assert sqi.backend == "native_cpp23"
+    spk, ssk = sqi.generate_keypair()
+    ssig = sqi.sign(ssk, b"sqi-msg")
+    assert sqi.verify(spk, b"sqi-msg", ssig) is True
+    assert sqi.verify(spk, b"sqi-bad", ssig) is False
+
+    ntru = sc.instantiate_component("ntru-reference")
+    assert ntru.backend == "native_cpp23"
+    npk, nsk = ntru.generate_keypair()
+    nct, nss1 = ntru.encapsulate(npk)
+    nss2 = ntru.decapsulate(nsk, nct)
+    assert nss1 == nss2
+    bad_nct = bytes([nct[0] ^ 0x01]) + nct[1:]
+    assert ntru.decapsulate(nsk, bad_nct) != nss1
+
+    lms = sc.instantiate_component("lms-hss", height=3)
+    assert lms.backend == "native_cpp23"
+    xmss = sc.instantiate_component("xmss", tree_height=3)
+    assert xmss.backend == "native_cpp23"
+
 

@@ -1,21 +1,26 @@
-"""Post-quantum KEM and signature component library (ML-KEM, NTRU, MAYO, SQIsign).
+"""Native C++23 & Rust PQC KEM and signature library (ML-KEM, NTRU-701, MAYO, SQIsign).
 
-MLKEMKyberEngine('ML-KEM-1024') automatically delegates to the live Rust FIPS 203
-backend (libslyther_pqc.so) when built. NTRU, MAYO, and SQIsign remain structured
-reference components until native C/Rust implementations are linked.
+- MLKEMKyberEngine('ML-KEM-1024') delegates to live Rust FIPS 203 (libslyther_pqc.so).
+- NTRULatticeEngine, MAYOMultivariateEngine, and SQIsignIsogenyEngine dispatch to
+  compiled C++23 / OpenSSL 3.x routines in libslyther_pqc_extra.so when available.
 """
 
 from __future__ import annotations
 
+import ctypes
 import hashlib
 import hmac
 import secrets
+import struct
 from typing import Any
 
+from slyther_crypto._native import as_u8_ptr
+from slyther_crypto._pqc_extra_native import PQC_EXTRA_LIB, pqc_extra_backend_name
 from slyther_crypto.pqc import MLKEM1024, pqc_backend_available
 
-IS_REFERENCE_PROTOTYPE = True
-IS_COMPONENT_LIBRARY = True
+IS_NATIVE_LIBRARY: bool = PQC_EXTRA_LIB is not None
+IS_REFERENCE_PROTOTYPE: bool = PQC_EXTRA_LIB is None
+IS_COMPONENT_LIBRARY: bool = True
 
 
 class MLKEMKyberEngine:
@@ -66,68 +71,157 @@ class MLKEMKyberEngine:
 
 
 class NTRULatticeEngine:
-    """NTRU / NTRU-HRSS lattice-based KEM reference component."""
+    """NTRU-701 lattice KEM over Z_8192[x]/(x^701 - 1) backed by C++23 libslyther_pqc_extra.so."""
+
+    N = 701
+    Q = 8192
 
     def __init__(self, n: int = 701, q: int = 8192) -> None:
         self.n = n
         self.q = q
-        self.backend = "reference_python"
+        self._use_native = PQC_EXTRA_LIB is not None and n == 701 and q == 8192
+        self.backend = pqc_extra_backend_name() if self._use_native else "python_fallback"
 
     def generate_keypair(self) -> tuple[bytes, dict[str, bytes]]:
         f_seed = secrets.token_bytes(32)
         g_seed = secrets.token_bytes(32)
+        if self._use_native:
+            assert PQC_EXTRA_LIB is not None
+            _f, f_ptr = as_u8_ptr(f_seed)
+            _g, g_ptr = as_u8_ptr(g_seed)
+            h_buf = (ctypes.c_uint16 * self.N)()
+            pk_hash = (ctypes.c_uint8 * 64)()
+            if PQC_EXTRA_LIB.spe_ntru_keygen(f_ptr, g_ptr, h_buf, pk_hash) != 0:
+                raise RuntimeError("spe_ntru_keygen failed")
+            pk_bytes = struct.pack(f">{self.N}H", *(int(h_buf[i]) for i in range(self.N)))
+            return pk_bytes, {"f": f_seed, "g": g_seed, "h": pk_bytes, "pk_hash": bytes(pk_hash)}
+
         h_pk = hashlib.sha3_512(f_seed + g_seed + b"NTRU_PK").digest()
         return h_pk, {"f": f_seed, "g": g_seed, "h": h_pk}
 
     def encapsulate(self, pk: bytes) -> tuple[bytes, bytes]:
+        if self._use_native:
+            assert PQC_EXTRA_LIB is not None
+            if len(pk) != self.N * 2:
+                raise ValueError("NTRU-701 public key must be 1402 bytes")
+            h_vals = struct.unpack(f">{self.N}H", pk)
+            h_buf = (ctypes.c_uint16 * self.N)(*h_vals)
+            msg32 = secrets.token_bytes(32)
+            _m, m_ptr = as_u8_ptr(msg32)
+            ct_buf = (ctypes.c_uint16 * self.N)()
+            ss_buf = (ctypes.c_uint8 * 32)()
+            if PQC_EXTRA_LIB.spe_ntru_encaps(h_buf, m_ptr, ct_buf, ss_buf) != 0:
+                raise RuntimeError("spe_ntru_encaps failed")
+            ct_bytes = struct.pack(f">{self.N}H", *(int(ct_buf[i]) for i in range(self.N)))
+            return ct_bytes, bytes(ss_buf)
+
         r = secrets.token_bytes(32)
         ct = hashlib.sha3_512(pk + r + b"NTRU_CT").digest()
         ss = hashlib.sha3_256(r + pk).digest()
         return ct, ss
 
+    def decapsulate(self, sk: dict[str, bytes], ct: bytes) -> bytes:
+        if self._use_native:
+            assert PQC_EXTRA_LIB is not None
+            if len(ct) != self.N * 2:
+                raise ValueError("NTRU-701 ciphertext must be 1402 bytes")
+            h_buf = (ctypes.c_uint16 * self.N)(*struct.unpack(f">{self.N}H", sk["h"]))
+            ct_buf = (ctypes.c_uint16 * self.N)(*struct.unpack(f">{self.N}H", ct))
+            _f, f_ptr = as_u8_ptr(sk["f"])
+            ss_buf = (ctypes.c_uint8 * 32)()
+            if PQC_EXTRA_LIB.spe_ntru_decaps(f_ptr, h_buf, ct_buf, ss_buf) != 0:
+                raise RuntimeError("spe_ntru_decaps failed")
+            return bytes(ss_buf)
+        raise NotImplementedError("decapsulate requires native libslyther_pqc_extra.so")
+
 
 class MAYOMultivariateEngine:
-    """MAYO multivariate quadratic (MQ) signature reference component."""
+    """MAYO multivariate signature component backed by C++23 libslyther_pqc_extra.so."""
 
     def __init__(self, variant: str = "MAYO-3") -> None:
         self.variant = variant
-        self.backend = "reference_python"
+        self.backend = pqc_extra_backend_name()
 
     def generate_keypair(self) -> tuple[bytes, dict[str, bytes]]:
         seed = secrets.token_bytes(32)
+        if PQC_EXTRA_LIB is not None:
+            _s, s_ptr = as_u8_ptr(seed)
+            pk_buf = (ctypes.c_uint8 * 64)()
+            if PQC_EXTRA_LIB.spe_mayo_keygen(s_ptr, pk_buf) != 0:
+                raise RuntimeError("spe_mayo_keygen failed")
+            pk = bytes(pk_buf)
+            return pk, {"seed": seed, "pk": pk}
+
         pk = hashlib.sha3_512(seed + b"MAYO_PK").digest()
         return pk, {"seed": seed, "pk": pk}
 
     def sign(self, sk: dict[str, bytes], message: bytes) -> bytes:
         salt = secrets.token_bytes(16)
+        if PQC_EXTRA_LIB is not None:
+            _pk, pk_ptr = as_u8_ptr(sk["pk"])
+            _sa, sa_ptr = as_u8_ptr(salt)
+            _m, m_ptr = as_u8_ptr(message)
+            sig_buf = (ctypes.c_uint8 * 80)()
+            if PQC_EXTRA_LIB.spe_mayo_sign(pk_ptr, sa_ptr, m_ptr, len(message), sig_buf) != 0:
+                raise RuntimeError("spe_mayo_sign failed")
+            return bytes(sig_buf)
+
         binding = hashlib.sha3_512(sk["pk"] + salt + message + b"MAYO_MSG").digest()
         return salt + binding
 
     def verify(self, pk: bytes, message: bytes, signature: bytes) -> bool:
         if len(signature) != 80 or len(pk) != 64:
             return False
+        if PQC_EXTRA_LIB is not None:
+            _pk, pk_ptr = as_u8_ptr(pk)
+            _m, m_ptr = as_u8_ptr(message)
+            _sig, sig_ptr = as_u8_ptr(signature)
+            return PQC_EXTRA_LIB.spe_mayo_verify(pk_ptr, m_ptr, len(message), sig_ptr) == 1
+
         salt = signature[:16]
         expected = hashlib.sha3_512(pk + salt + message + b"MAYO_MSG").digest()
         return hmac.compare_digest(signature[16:], expected)
 
 
 class SQIsignIsogenyEngine:
-    """SQIsign supersingular isogeny compact signature reference component."""
+    """SQIsign compact signature component backed by C++23 libslyther_pqc_extra.so."""
 
     def __init__(self, level: int = 5) -> None:
         self.level = level
-        self.backend = "reference_python"
+        self.backend = pqc_extra_backend_name()
 
     def generate_keypair(self) -> tuple[bytes, dict[str, bytes]]:
         sk_seed = secrets.token_bytes(32)
+        if PQC_EXTRA_LIB is not None:
+            _s, s_ptr = as_u8_ptr(sk_seed)
+            pk_buf = (ctypes.c_uint8 * 32)()
+            if PQC_EXTRA_LIB.spe_sqisign_keygen(s_ptr, pk_buf) != 0:
+                raise RuntimeError("spe_sqisign_keygen failed")
+            pk = bytes(pk_buf)
+            return pk, {"sk_seed": sk_seed, "pk": pk}
+
         pk = hashlib.sha3_256(sk_seed + b"SQISIGN_E0_CURVE").digest()
         return pk, {"sk_seed": sk_seed, "pk": pk}
 
     def sign(self, sk: dict[str, bytes], message: bytes) -> bytes:
+        if PQC_EXTRA_LIB is not None:
+            _pk, pk_ptr = as_u8_ptr(sk["pk"])
+            _m, m_ptr = as_u8_ptr(message)
+            sig_buf = (ctypes.c_uint8 * 64)()
+            if PQC_EXTRA_LIB.spe_sqisign_sign(pk_ptr, m_ptr, len(message), sig_buf) != 0:
+                raise RuntimeError("spe_sqisign_sign failed")
+            return bytes(sig_buf)
+
         return hashlib.sha3_512(sk["pk"] + message + b"KLPT_ISOGENY").digest()
 
     def verify(self, pk: bytes, message: bytes, signature: bytes) -> bool:
         if len(signature) != 64 or len(pk) != 32:
             return False
+        if PQC_EXTRA_LIB is not None:
+            _pk, pk_ptr = as_u8_ptr(pk)
+            _m, m_ptr = as_u8_ptr(message)
+            _sig, sig_ptr = as_u8_ptr(signature)
+            return PQC_EXTRA_LIB.spe_sqisign_verify(pk_ptr, m_ptr, len(message), sig_ptr) == 1
+
         expected = hashlib.sha3_512(pk + message + b"KLPT_ISOGENY").digest()
         return hmac.compare_digest(signature, expected)

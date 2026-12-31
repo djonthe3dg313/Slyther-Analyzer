@@ -1,23 +1,27 @@
-"""Stateful hash-based signature component library (LMS/HSS and XMSS).
+"""Native C++23-accelerated stateful hash-based signature library (LMS/HSS and XMSS).
 
-Implements real Lamport/WOTS+ one-time hash-chain signatures with Merkle authentication
-paths and JSON state serialization (export_state / import_state) to prevent OTS reuse.
+Uses compiled C++23 / OpenSSL 3.x EVP_sha3_256 routines in libslyther_pqc_extra.so
+when available (height <= 8), with pure-Python fallback.
 """
 
 from __future__ import annotations
 
+import ctypes
 import hashlib
 import hmac
 import json
 import secrets
 from typing import Any
 
-IS_REFERENCE_PROTOTYPE = True
-IS_COMPONENT_LIBRARY = True
+from slyther_crypto._native import as_u8_ptr
+from slyther_crypto._pqc_extra_native import PQC_EXTRA_LIB, pqc_extra_backend_name
+
+IS_NATIVE_LIBRARY: bool = PQC_EXTRA_LIB is not None
+IS_REFERENCE_PROTOTYPE: bool = PQC_EXTRA_LIB is None
+IS_COMPONENT_LIBRARY: bool = True
 
 
 def _lamport_pk_and_chains(ots_seed: bytes) -> tuple[bytes, list[tuple[bytes, bytes]]]:
-    """Generate 32-bit (or 256-bit) Lamport OTS secret pairs and hash-committed public key."""
     pairs: list[tuple[bytes, bytes]] = []
     pub_parts: list[bytes] = []
     for bit_idx in range(256):
@@ -39,16 +43,29 @@ def _wots_chain(x: bytes, start: int, steps: int, pub_seed: bytes) -> bytes:
 
 
 class LMSHSSEngine:
-    """NIST SP 800-208 / RFC 8554 Leighton-Micali Signature (LMS/HSS) component."""
+    """NIST SP 800-208 / RFC 8554 Leighton-Micali Signature (LMS/HSS) library."""
 
     def __init__(self, height: int = 4, w: int = 4) -> None:
         self.height = height
         self.w = w
         self.num_leaves = 1 << height
+        self._use_native = PQC_EXTRA_LIB is not None and 1 <= height <= 8
+        self.backend = pqc_extra_backend_name() if self._use_native else "python_fallback"
 
     def generate_keypair(self) -> tuple[bytes, dict[str, Any]]:
         seed = secrets.token_bytes(32)
         i_id = secrets.token_bytes(16)
+
+        if self._use_native:
+            assert PQC_EXTRA_LIB is not None
+            _s, s_ptr = as_u8_ptr(seed)
+            _i, i_ptr = as_u8_ptr(i_id)
+            root_buf = (ctypes.c_uint8 * 32)()
+            if PQC_EXTRA_LIB.spe_lms_keygen(self.height, s_ptr, i_ptr, root_buf) != 0:
+                raise RuntimeError("spe_lms_keygen failed")
+            root = bytes(root_buf)
+            sk = {"seed": seed, "I_id": i_id, "index": 0, "root": root}
+            return root, sk
 
         leaves: list[bytes] = []
         for i in range(self.num_leaves):
@@ -89,6 +106,13 @@ class LMSHSSEngine:
         data = json.loads(payload)
         seed = bytes.fromhex(data["seed"])
         i_id = bytes.fromhex(data["I_id"])
+        if self._use_native:
+            return {
+                "seed": seed,
+                "I_id": i_id,
+                "index": int(data["index"]),
+                "root": bytes.fromhex(data["root"]),
+            }
         leaves = [
             _lamport_pk_and_chains(hashlib.sha3_256(seed + i_id + i.to_bytes(4, "big")).digest())[0]
             for i in range(self.num_leaves)
@@ -110,9 +134,38 @@ class LMSHSSEngine:
         }
 
     def sign(self, sk: dict[str, Any], message: bytes) -> dict[str, Any]:
-        idx = sk["index"]
+        idx = int(sk["index"])
         if idx >= self.num_leaves:
             raise ValueError("LMS key exhausted: all one-time signatures used")
+
+        if self._use_native:
+            assert PQC_EXTRA_LIB is not None
+            sig_len = 32 + 256 * 32 + 256 * 32 + self.height * 32
+            _s, s_ptr = as_u8_ptr(sk["seed"])
+            _i, i_ptr = as_u8_ptr(sk["I_id"])
+            _m, m_ptr = as_u8_ptr(message)
+            sig_buf = (ctypes.c_uint8 * sig_len)()
+            if (
+                PQC_EXTRA_LIB.spe_lms_sign(
+                    self.height, idx, s_ptr, i_ptr, m_ptr, len(message), sig_buf
+                )
+                != 0
+            ):
+                raise RuntimeError("spe_lms_sign failed")
+            raw = bytes(sig_buf)
+            sk["index"] += 1
+            rev_off = 32
+            comp_off = rev_off + 256 * 32
+            auth_off = comp_off + 256 * 32
+            return {
+                "index": idx,
+                "I_id": sk["I_id"],
+                "raw_sig": raw,
+                "ots_pk": raw[:32],
+                "ots_revealed": [raw[rev_off + k * 32 : rev_off + (k + 1) * 32] for k in range(256)],
+                "ots_complements": [raw[comp_off + k * 32 : comp_off + (k + 1) * 32] for k in range(256)],
+                "auth_path": [raw[auth_off + k * 32 : auth_off + (k + 1) * 32] for k in range(self.height)],
+            }
 
         ots_seed = hashlib.sha3_256(sk["seed"] + sk["I_id"] + idx.to_bytes(4, "big")).digest()
         _, pairs = _lamport_pk_and_chains(ots_seed)
@@ -151,6 +204,20 @@ class LMSHSSEngine:
         idx = signature.get("index", -1)
         if not (0 <= idx < self.num_leaves):
             return False
+
+        if self._use_native and "raw_sig" in signature:
+            assert PQC_EXTRA_LIB is not None
+            _r, r_ptr = as_u8_ptr(root)
+            _i, i_ptr = as_u8_ptr(signature["I_id"])
+            _m, m_ptr = as_u8_ptr(message)
+            _sig, sig_ptr = as_u8_ptr(signature["raw_sig"])
+            return (
+                PQC_EXTRA_LIB.spe_lms_verify(
+                    self.height, r_ptr, i_ptr, idx, m_ptr, len(message), sig_ptr
+                )
+                == 1
+            )
+
         revealed = signature.get("ots_revealed", [])
         complements = signature.get("ots_complements", [])
         if len(revealed) != 256 or len(complements) != 256:
@@ -182,12 +249,14 @@ class LMSHSSEngine:
 
 
 class XMSSEngine:
-    """NIST SP 800-208 / RFC 8391 XMSS hash-based signature component (WOTS+ 16-ary chains)."""
+    """NIST SP 800-208 / RFC 8391 XMSS hash-based signature library (WOTS+ 16-ary chains)."""
 
     def __init__(self, tree_height: int = 4, w: int = 16) -> None:
         self.tree_height = tree_height
         self.w = w
         self.num_leaves = 1 << tree_height
+        self._use_native = PQC_EXTRA_LIB is not None and 1 <= tree_height <= 8
+        self.backend = pqc_extra_backend_name() if self._use_native else "python_fallback"
 
     def _wots_pk(self, wots_seed: bytes, pub_seed: bytes) -> tuple[bytes, list[bytes]]:
         sk_chains = [
@@ -199,6 +268,18 @@ class XMSSEngine:
     def generate_keypair(self) -> tuple[dict[str, bytes], dict[str, Any]]:
         seed = secrets.token_bytes(32)
         pub_seed = secrets.token_bytes(32)
+
+        if self._use_native:
+            assert PQC_EXTRA_LIB is not None
+            _s, s_ptr = as_u8_ptr(seed)
+            _p, p_ptr = as_u8_ptr(pub_seed)
+            root_buf = (ctypes.c_uint8 * 32)()
+            if PQC_EXTRA_LIB.spe_xmss_keygen(self.tree_height, s_ptr, p_ptr, root_buf) != 0:
+                raise RuntimeError("spe_xmss_keygen failed")
+            root = bytes(root_buf)
+            pk = {"root": root, "pub_seed": pub_seed}
+            sk = {"seed": seed, "pub_seed": pub_seed, "index": 0, "root": root}
+            return pk, sk
 
         leaves: list[bytes] = []
         for idx in range(self.num_leaves):
@@ -227,9 +308,35 @@ class XMSSEngine:
         return max(0, self.num_leaves - int(sk["index"]))
 
     def sign(self, sk: dict[str, Any], message: bytes) -> dict[str, Any]:
-        idx = sk["index"]
+        idx = int(sk["index"])
         if idx >= self.num_leaves:
             raise ValueError("XMSS key exhausted: all WOTS+ leaves used")
+
+        if self._use_native:
+            assert PQC_EXTRA_LIB is not None
+            sig_len = 32 + 64 * 32 + self.tree_height * 32
+            _s, s_ptr = as_u8_ptr(sk["seed"])
+            _p, p_ptr = as_u8_ptr(sk["pub_seed"])
+            _m, m_ptr = as_u8_ptr(message)
+            sig_buf = (ctypes.c_uint8 * sig_len)()
+            if (
+                PQC_EXTRA_LIB.spe_xmss_sign(
+                    self.tree_height, idx, s_ptr, p_ptr, m_ptr, len(message), sig_buf
+                )
+                != 0
+            ):
+                raise RuntimeError("spe_xmss_sign failed")
+            raw = bytes(sig_buf)
+            sk["index"] += 1
+            wsig_off = 32
+            auth_off = wsig_off + 64 * 32
+            return {
+                "index": idx,
+                "raw_sig": raw,
+                "wots_pk": raw[:32],
+                "wots_sig": [raw[wsig_off + k * 32 : wsig_off + (k + 1) * 32] for k in range(64)],
+                "auth_path": [raw[auth_off + k * 32 : auth_off + (k + 1) * 32] for k in range(self.tree_height)],
+            }
 
         wots_seed = hashlib.sha3_256(sk["seed"] + idx.to_bytes(4, "big")).digest()
         _, sk_chains = self._wots_pk(wots_seed, sk["pub_seed"])
@@ -257,6 +364,20 @@ class XMSSEngine:
         idx = signature.get("index", -1)
         if not (0 <= idx < self.num_leaves):
             return False
+
+        if self._use_native and "raw_sig" in signature:
+            assert PQC_EXTRA_LIB is not None
+            _r, r_ptr = as_u8_ptr(pk["root"])
+            _p, p_ptr = as_u8_ptr(pk["pub_seed"])
+            _m, m_ptr = as_u8_ptr(message)
+            _sig, sig_ptr = as_u8_ptr(signature["raw_sig"])
+            return (
+                PQC_EXTRA_LIB.spe_xmss_verify(
+                    self.tree_height, r_ptr, p_ptr, idx, m_ptr, len(message), sig_ptr
+                )
+                == 1
+            )
+
         wots_sig = signature.get("wots_sig", [])
         if len(wots_sig) != 64:
             return False

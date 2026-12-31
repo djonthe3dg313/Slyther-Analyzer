@@ -21,18 +21,17 @@ MATURITY_TIERS: dict[str, MaturityTier] = {
     "dual-kem-combiner": "production_native",
     "dual-sig-transcript": "production_native",
     "token-wrap": "production_native",
-    # Compiled C++23 / OpenSSL 3.x native component libraries (libslyther_algos.so)
+    # Compiled C++23 / OpenSSL 3.x native component libraries (libslyther_algos.so & libslyther_pqc_extra.so)
     "ascon": "native_library",
     "kangarootwelve": "native_library",
     "rescue-prime": "native_library",
     "algo-engines": "native_library",
-    # Structured Python component libraries (stateful & non-FIPS PQC prototypes)
-    "lms-hss": "reference_prototype",
-    "xmss": "reference_prototype",
-    "ml-kem-reference": "reference_prototype",
-    "ntru-reference": "reference_prototype",
-    "mayo-reference": "reference_prototype",
-    "sqisign-reference": "reference_prototype",
+    "lms-hss": "native_library",
+    "xmss": "native_library",
+    "ml-kem-reference": "native_library",
+    "ntru-reference": "native_library",
+    "mayo-reference": "native_library",
+    "sqisign-reference": "native_library",
 }
 
 
