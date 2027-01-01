@@ -79,6 +79,30 @@ RULES = (
         "ecosystem": ("sol",),
     },
     {
+        "id": "SLYTHER-EVM-005",
+        "title": "ecrecover signature verification requires zero-address and replay checks",
+        "pattern": r"\becrecover\s*\(",
+        "description": (
+            "ecrecover returns address(0) on invalid signatures; bridge and "
+            "wrapper relayers must reject address(0), enforce nonces, and bind block.chainid."
+        ),
+        "level": "warning",
+        "confidence": "medium",
+        "ecosystem": ("sol",),
+    },
+    {
+        "id": "SLYTHER-EVM-006",
+        "title": "Direct IERC20 transfer/transferFrom requires SafeERC20 or balance-delta check",
+        "pattern": r"\b(?:IERC20|ERC20)\s*\([^)]+\)\s*\.\s*transfer(?:From)?\s*\(",
+        "description": (
+            "Non-standard tokens (such as USDT) omit bool return values and fee-on-transfer "
+            "tokens deliver less than requested; use SafeERC20 and before/after balance checks."
+        ),
+        "level": "note",
+        "confidence": "low",
+        "ecosystem": ("sol",),
+    },
+    {
         "id": "SLYTHER-COSMOS-001",
         "title": "Unchecked bech32 address conversion",
         "pattern": (

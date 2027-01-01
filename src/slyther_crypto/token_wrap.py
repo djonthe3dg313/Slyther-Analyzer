@@ -12,7 +12,7 @@ from slyther_crypto.hashes import AsconEngine, KangarooTwelveEngine
 from slyther_crypto.kdf import hkdf_sha512
 from slyther_crypto.pqc import MLKEM1024, dual_sign_and_commit, verify_dual_signature_commitment
 
-TokenStandard = Literal["PQNFT", "PQT", "PQWETH", "PQWBTC", "PQUSDT"]
+TokenStandard = Literal["PQNFT", "PQT", "PQWETH", "PQWBTC", "PQUSDT", "PQPI"]
 
 
 @dataclass(frozen=True)

@@ -9,6 +9,7 @@ from slyther_crypto.algo_engines import UnitNormKernelEngine
 from slyther_crypto.hashes import AsconEngine, KangarooTwelveEngine, RescuePrimeEngine
 from slyther_crypto.maturity import MaturityTier, get_maturity_tier
 from slyther_crypto.pqc import MLDSA87, MLKEM1024, SLHDSA
+from slyther_crypto.pi_pqc import PiPQCBridgeAttestor
 from slyther_crypto.pqc_engines import (
     MAYOMultivariateEngine,
     MLKEMKyberEngine,
@@ -224,6 +225,14 @@ def _build_registry() -> dict[str, ComponentSpec]:
             backend="native_rust",
             description="QKD BB84 quantum key distribution protocol library (lean Rust libslyther_pqc_extra.so)",
             factory=QKDBB84Engine,
+        ),
+        ComponentSpec(
+            name="pi-pqc",
+            category="pqc",
+            maturity=get_maturity_tier("token-wrap"),
+            backend="native_rust_fips203_204_205",
+            description="Pi Network / Stellar-to-EVM PQPI post-quantum bridge attestor",
+            factory=PiPQCBridgeAttestor,
         ),
     ]
     return {s.name: s for s in specs}

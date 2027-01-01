@@ -405,4 +405,43 @@ def test_component_registry_and_mlkem_delegation() -> None:
     assert res_eve["status"] == "ABORTED_EAVESDROPPING_DETECTED"
     assert res_eve["final_key"] is None
 
+    pi_att = sc.instantiate_component("pi-pqc", chain_id=84532)
+    keys = pi_att.generate_keys()
+    att = pi_att.attest_wrap(
+        recipient="0xef661469dfbb32b04195aa124f9c9e0e9bcc188f",
+        amount_stroops=100_000_000,
+        pi_tx_ref="stellar-pi-tx-001",
+        mldsa87_sk=keys["mldsa87"][1],
+        slhdsa_sk=keys["slhdsa"][1],
+        mlkem1024_ek=keys["mlkem1024"][0],
+    )
+    assert (
+        pi_att.verify_wrap(
+            envelope=att["envelope"],
+            mldsa87_pk=keys["mldsa87"][0],
+            slhdsa_pk=keys["slhdsa"][0],
+            encrypted_note=att["encrypted_note"],
+            mlkem1024_dk=keys["mlkem1024"][1],
+        )
+        is True
+    )
+
+
+def test_bridge_and_wrapper_scanner_rules(tmp_path) -> None:
+    from slyther_analyzer.scanner import scan_path
+
+    sol = tmp_path / "UnsafeBridge.sol"
+    sol.write_text(
+        "pragma solidity ^0.8.20;\n"
+        "contract UnsafeBridge {\n"
+        "    function claim(bytes32 h, uint8 v, bytes32 r, bytes32 s, address token) external {\n"
+        "        address signer = ecrecover(h, v, r, s);\n"
+        "        IERC20(token).transfer(signer, 100);\n"
+        "    }\n"
+        "}\n"
+    )
+    findings = scan_path(sol)
+    rule_ids = {f.rule_id for f in findings}
+    assert {"SLYTHER-EVM-005", "SLYTHER-EVM-006"} <= rule_ids
+
 
