@@ -457,6 +457,111 @@
       "layer": "cryptography-reference",
       "runtime": "reference_only",
       "path": "qkd_bb84_quantum_key_distribution_engine"
+    },
+    {
+      "id": "blake2-hash-engine",
+      "name": "BLAKE2b / BLAKE2s Hash Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "blake2_hash_engine"
+    },
+    {
+      "id": "blake3-hash-engine",
+      "name": "BLAKE3 Parallel Tree Hash Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "blake3_hash_engine"
+    },
+    {
+      "id": "bls-signature-engine",
+      "name": "BLS12-381 Aggregate Signature Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "bls_signature_engine"
+    },
+    {
+      "id": "ecdsa-signature-engine",
+      "name": "ECDSA Signature Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "ecdsa_signature_engine"
+    },
+    {
+      "id": "eddsa-signature-engine",
+      "name": "EdDSA (Ed25519/Ed448) Signature Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "eddsa_signature_engine"
+    },
+    {
+      "id": "falcon-signature-engine",
+      "name": "FALCON Lattice Signature Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "falcon_signature_engine"
+    },
+    {
+      "id": "keccak256-hash-engine",
+      "name": "Keccak-256 EVM Hash Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "keccak256_hash_engine"
+    },
+    {
+      "id": "legacy-md5-sha1-hash-engine",
+      "name": "Legacy MD5/SHA-1 Audit & Deprecation Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "legacy_md5_sha1_hash_engine"
+    },
+    {
+      "id": "mceliece-code-encryption-engine",
+      "name": "Classic McEliece Code-Based KEM Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "mceliece_code_encryption_engine"
+    },
+    {
+      "id": "poseidon-zk-hash-engine",
+      "name": "Poseidon ZK Arithmetic Hash Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "poseidon_zk_hash_engine"
+    },
+    {
+      "id": "ripemd160-hash-engine",
+      "name": "RIPEMD-160 Bitcoin Hash Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "ripemd160_hash_engine"
+    },
+    {
+      "id": "rsa-signature-engine",
+      "name": "RSA-PSS / PKCS1v15 Signature Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "rsa_signature_engine"
+    },
+    {
+      "id": "sm3-hash-engine",
+      "name": "SM3 Cryptographic Hash Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "sm3_hash_engine"
+    },
+    {
+      "id": "sha3-hash-engine",
+      "name": "SHA-3 / SHAKE Hash Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "sha3_hash_engine"
+    },
+    {
+      "id": "sha2-hash-engine",
+      "name": "SHA-2 (SHA-256/512) Hash Engine",
+      "layer": "cryptography-reference",
+      "runtime": "reference_only",
+      "path": "sha2_hash_engine"
     }
   ]
 }

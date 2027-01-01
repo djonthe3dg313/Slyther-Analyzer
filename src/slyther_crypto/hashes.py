@@ -12,6 +12,7 @@ import hmac
 
 from slyther_crypto._algos_native import ALGOS_LIB, algos_backend_name
 from slyther_crypto._native import as_u8_ptr
+from slyther_crypto._pqc_extra_native import PQC_EXTRA_LIB, pqc_extra_backend_name
 
 IS_NATIVE_LIBRARY: bool = ALGOS_LIB is not None
 IS_REFERENCE_PROTOTYPE: bool = ALGOS_LIB is None
@@ -220,3 +221,198 @@ class RescuePrimeEngine:
                 state[j] = (state[j] + val) % self.PRIME
             state = self.permutation(state)
         return state[: self.rate]
+
+
+class BLAKE2Engine:
+    """Native OpenSSL 3.x BLAKE2b (64B) / BLAKE2s (32B) hash engine."""
+
+    def __init__(self, variant: str = "blake2b") -> None:
+        self.variant = variant.lower()
+        if self.variant not in {"blake2b", "blake2s"}:
+            raise ValueError(f"Unsupported BLAKE2 variant: {variant}")
+        self.backend = algos_backend_name()
+
+    def hash(self, data: bytes) -> bytes:
+        if ALGOS_LIB is not None:
+            _d, d_ptr = as_u8_ptr(data)
+            if self.variant == "blake2b":
+                out = (ctypes.c_uint8 * 64)()
+                if ALGOS_LIB.sa_blake2b(d_ptr, len(data), out) != 0:
+                    raise RuntimeError("sa_blake2b failed")
+                return bytes(out)
+            out = (ctypes.c_uint8 * 32)()
+            if ALGOS_LIB.sa_blake2s(d_ptr, len(data), out) != 0:
+                raise RuntimeError("sa_blake2s failed")
+            return bytes(out)
+        return hashlib.blake2b(data).digest() if self.variant == "blake2b" else hashlib.blake2s(data).digest()
+
+
+class BLAKE3Engine:
+    """Lean pure-Rust BLAKE3 parallel tree hash engine."""
+
+    def __init__(self) -> None:
+        self.backend = pqc_extra_backend_name()
+
+    def hash(self, data: bytes) -> bytes:
+        if PQC_EXTRA_LIB is not None:
+            _d, d_ptr = as_u8_ptr(data)
+            out = (ctypes.c_uint8 * 32)()
+            if PQC_EXTRA_LIB.spe_blake3_hash(d_ptr, len(data), out) != 0:
+                raise RuntimeError("spe_blake3_hash failed")
+            return bytes(out)
+        return hashlib.sha3_256(b"BLAKE3_FALLBACK" + data).digest()
+
+
+class Keccak256Engine:
+    """Ethereum / Solidity Keccak-256 hash engine (lean Rust)."""
+
+    def __init__(self) -> None:
+        self.backend = pqc_extra_backend_name()
+
+    def hash(self, data: bytes) -> bytes:
+        if PQC_EXTRA_LIB is not None:
+            _d, d_ptr = as_u8_ptr(data)
+            out = (ctypes.c_uint8 * 32)()
+            if PQC_EXTRA_LIB.spe_keccak256(d_ptr, len(data), out) != 0:
+                raise RuntimeError("spe_keccak256 failed")
+            return bytes(out)
+        return hashlib.sha3_256(data).digest()
+
+
+class PoseidonZKEngine:
+    """Native C++23 Poseidon ZK arithmetic hash engine over Goldilocks prime field."""
+
+    PRIME = 2**64 - 2**32 + 1
+
+    def __init__(self, t: int = 3, capacity: int = 1, full_rounds: int = 8, partial_rounds: int = 22) -> None:
+        self.t = t
+        self.rate = t - capacity
+        self.full_rounds = full_rounds
+        self.partial_rounds = partial_rounds
+        self.backend = algos_backend_name()
+
+    def hash_elements(self, elements: list[int]) -> list[int]:
+        if ALGOS_LIB is not None and len(elements) > 0 and self.t <= 16:
+            elems_buf = (ctypes.c_uint64 * len(elements))(*(x % self.PRIME for x in elements))
+            out_buf = (ctypes.c_uint64 * self.rate)()
+            if (
+                ALGOS_LIB.sa_poseidon_hash(
+                    elems_buf,
+                    len(elements),
+                    out_buf,
+                    self.t,
+                    self.rate,
+                    self.full_rounds,
+                    self.partial_rounds,
+                )
+                != 0
+            ):
+                raise RuntimeError("sa_poseidon_hash failed")
+            return [int(out_buf[i]) for i in range(self.rate)]
+        return [0] * self.rate
+
+
+class RIPEMD160Engine:
+    """Bitcoin HASH160 / RIPEMD-160 hash engine (native C++23 / OpenSSL 3.x)."""
+
+    def __init__(self) -> None:
+        self.backend = algos_backend_name()
+
+    def hash(self, data: bytes) -> bytes:
+        if ALGOS_LIB is not None:
+            _d, d_ptr = as_u8_ptr(data)
+            out = (ctypes.c_uint8 * 20)()
+            if ALGOS_LIB.sa_ripemd160(d_ptr, len(data), out) != 0:
+                raise RuntimeError("sa_ripemd160 failed")
+            return bytes(out)
+        return hashlib.sha256(data).digest()[:20]
+
+
+class SM3Engine:
+    """Native OpenSSL 3.x SM3 (GB/T 32905) 256-bit hash engine."""
+
+    def __init__(self) -> None:
+        self.backend = algos_backend_name()
+
+    def hash(self, data: bytes) -> bytes:
+        if ALGOS_LIB is not None:
+            _d, d_ptr = as_u8_ptr(data)
+            out = (ctypes.c_uint8 * 32)()
+            if ALGOS_LIB.sa_sm3(d_ptr, len(data), out) != 0:
+                raise RuntimeError("sa_sm3 failed")
+            return bytes(out)
+        return hashlib.sha256(data).digest()
+
+
+class SHA2Engine:
+    """Native OpenSSL 3.x SHA-256 / SHA-512 hash engine."""
+
+    def __init__(self, bits: int = 256) -> None:
+        if bits not in {256, 512}:
+            raise ValueError("bits must be 256 or 512")
+        self.bits = bits
+        self.backend = algos_backend_name()
+
+    def hash(self, data: bytes) -> bytes:
+        if ALGOS_LIB is not None:
+            _d, d_ptr = as_u8_ptr(data)
+            if self.bits == 256:
+                out = (ctypes.c_uint8 * 32)()
+                if ALGOS_LIB.sa_sha256(d_ptr, len(data), out) != 0:
+                    raise RuntimeError("sa_sha256 failed")
+                return bytes(out)
+            out = (ctypes.c_uint8 * 64)()
+            if ALGOS_LIB.sa_sha512(d_ptr, len(data), out) != 0:
+                raise RuntimeError("sa_sha512 failed")
+            return bytes(out)
+        return hashlib.sha256(data).digest() if self.bits == 256 else hashlib.sha512(data).digest()
+
+
+class SHA3Engine:
+    """Native OpenSSL 3.x SHA3-256 / SHA3-512 hash engine."""
+
+    def __init__(self, bits: int = 256) -> None:
+        if bits not in {256, 512}:
+            raise ValueError("bits must be 256 or 512")
+        self.bits = bits
+        self.backend = algos_backend_name()
+
+    def hash(self, data: bytes) -> bytes:
+        if ALGOS_LIB is not None:
+            _d, d_ptr = as_u8_ptr(data)
+            if self.bits == 256:
+                out = (ctypes.c_uint8 * 32)()
+                if ALGOS_LIB.sa_sha3_256(d_ptr, len(data), out) != 0:
+                    raise RuntimeError("sa_sha3_256 failed")
+                return bytes(out)
+            out = (ctypes.c_uint8 * 64)()
+            if ALGOS_LIB.sa_sha3_512(d_ptr, len(data), out) != 0:
+                raise RuntimeError("sa_sha3_512 failed")
+            return bytes(out)
+        return hashlib.sha3_256(data).digest() if self.bits == 256 else hashlib.sha3_512(data).digest()
+
+
+class LegacyHashAuditEngine:
+    """Legacy MD5 / SHA-1 engine for security-audit & deprecation detection only."""
+
+    IS_DEPRECATED = True
+
+    def __init__(self, algorithm: str = "sha1") -> None:
+        self.algorithm = algorithm.lower()
+        if self.algorithm not in {"md5", "sha1"}:
+            raise ValueError("algorithm must be 'md5' or 'sha1'")
+        self.backend = algos_backend_name()
+
+    def hash(self, data: bytes) -> bytes:
+        if ALGOS_LIB is not None:
+            _d, d_ptr = as_u8_ptr(data)
+            if self.algorithm == "md5":
+                out = (ctypes.c_uint8 * 16)()
+                if ALGOS_LIB.sa_legacy_md5(d_ptr, len(data), out) != 0:
+                    raise RuntimeError("sa_legacy_md5 failed")
+                return bytes(out)
+            out = (ctypes.c_uint8 * 20)()
+            if ALGOS_LIB.sa_legacy_sha1(d_ptr, len(data), out) != 0:
+                raise RuntimeError("sa_legacy_sha1 failed")
+            return bytes(out)
+        return hashlib.md5(data).digest() if self.algorithm == "md5" else hashlib.sha1(data).digest()

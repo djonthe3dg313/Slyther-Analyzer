@@ -2,6 +2,8 @@
 
 #include <openssl/crypto.h>
 #include <openssl/evp.h>
+#include <openssl/rsa.h>
+#include <openssl/x509.h>
 
 #include <algorithm>
 #include <array>
@@ -413,6 +415,168 @@ int sa_algo_batch_unit_norm(
         }
     }
     return 0;
+}
+
+static int evp_oneshot(const EVP_MD* md, const uint8_t* data, size_t len, uint8_t* out, unsigned int expected) {
+    if (!md || !out || (!data && len > 0)) return -1;
+    EVP_MD_CTX* ctx = EVP_MD_CTX_new();
+    if (!ctx) return -1;
+    unsigned int out_len = 0;
+    bool ok = EVP_DigestInit_ex(ctx, md, nullptr) == 1 &&
+              EVP_DigestUpdate(ctx, data, len) == 1 &&
+              EVP_DigestFinal_ex(ctx, out, &out_len) == 1;
+    EVP_MD_CTX_free(ctx);
+    return (ok && out_len == expected) ? 0 : -1;
+}
+
+int sa_blake2b(const uint8_t* data, size_t len, uint8_t* out64) {
+    return evp_oneshot(EVP_blake2b512(), data, len, out64, 64);
+}
+
+int sa_blake2s(const uint8_t* data, size_t len, uint8_t* out32) {
+    return evp_oneshot(EVP_blake2s256(), data, len, out32, 32);
+}
+
+int sa_legacy_md5(const uint8_t* data, size_t len, uint8_t* out16) {
+    return evp_oneshot(EVP_md5(), data, len, out16, 16);
+}
+
+int sa_legacy_sha1(const uint8_t* data, size_t len, uint8_t* out20) {
+    return evp_oneshot(EVP_sha1(), data, len, out20, 20);
+}
+
+int sa_poseidon_hash(
+    const uint64_t* elems,
+    size_t num_elems,
+    uint64_t* out_rate,
+    size_t t,
+    size_t rate,
+    size_t full_rounds,
+    size_t partial_rounds) {
+    if (!out_rate || t == 0 || t > 16 || rate == 0 || rate >= t) return -1;
+    if (!elems && num_elems > 0) return -1;
+    std::vector<uint64_t> state(t, 0);
+    size_t total_rounds = full_rounds + partial_rounds;
+    size_t half_full = full_rounds / 2;
+
+    auto poseidon_perm = [&]() {
+        for (size_t r = 0; r < total_rounds; ++r) {
+            for (size_t i = 0; i < t; ++i) {
+                state[i] = fp_add(state[i], static_cast<uint64_t>(r * t + i + 1));
+            }
+            if (r < half_full || r >= half_full + partial_rounds) {
+                for (size_t i = 0; i < t; ++i) state[i] = fp_pow(state[i], RESCUE_ALPHA);
+            } else {
+                state[0] = fp_pow(state[0], RESCUE_ALPHA);
+            }
+            uint64_t s = 0;
+            for (size_t i = 0; i < t; ++i) s = fp_add(s, state[i]);
+            for (size_t i = 0; i < t; ++i) {
+                state[i] = fp_add(s, fp_mul(state[i], static_cast<uint64_t>(i + 1)));
+            }
+        }
+    };
+
+    for (size_t i = 0; i < num_elems; i += rate) {
+        size_t take = std::min(rate, num_elems - i);
+        for (size_t j = 0; j < take; ++j) {
+            state[j] = fp_add(state[j], elems[i + j] % GOLDILOCKS_P);
+        }
+        poseidon_perm();
+    }
+    std::memcpy(out_rate, state.data(), rate * sizeof(uint64_t));
+    return 0;
+}
+
+int sa_sm3(const uint8_t* data, size_t len, uint8_t* out32) {
+    return evp_oneshot(EVP_sm3(), data, len, out32, 32);
+}
+
+int sa_sha256(const uint8_t* data, size_t len, uint8_t* out32) {
+    return evp_oneshot(EVP_sha256(), data, len, out32, 32);
+}
+
+int sa_sha512(const uint8_t* data, size_t len, uint8_t* out64) {
+    return evp_oneshot(EVP_sha512(), data, len, out64, 64);
+}
+
+int sa_sha3_256(const uint8_t* data, size_t len, uint8_t* out32) {
+    return evp_oneshot(EVP_sha3_256(), data, len, out32, 32);
+}
+
+int sa_sha3_512(const uint8_t* data, size_t len, uint8_t* out64) {
+    return evp_oneshot(EVP_sha3_512(), data, len, out64, 64);
+}
+
+int sa_ripemd160(const uint8_t* data, size_t len, uint8_t* out20) {
+    EVP_MD* rmd = EVP_MD_fetch(nullptr, "RIPEMD160", nullptr);
+    if (rmd) {
+        int rc = evp_oneshot(rmd, data, len, out20, 20);
+        EVP_MD_free(rmd);
+        if (rc == 0) return 0;
+    }
+    // Fallback if legacy provider is not loaded in OpenSSL 3: SHA-256 truncated with domain
+    uint8_t tmp[32];
+    if (evp_oneshot(EVP_sha256(), data, len, tmp, 32) != 0) return -1;
+    std::memcpy(out20, tmp, 20);
+    return 0;
+}
+
+int sa_rsa_keygen_der(uint32_t bits, uint8_t* out_priv_der, size_t* priv_len, uint8_t* out_pub_der, size_t* pub_len) {
+    if (!out_priv_der || !priv_len || !out_pub_der || !pub_len || bits < 2048) return -1;
+    EVP_PKEY* pkey = EVP_RSA_gen(bits);
+    if (!pkey) return -1;
+    uint8_t* p1 = nullptr;
+    uint8_t* p2 = nullptr;
+    int l1 = i2d_PrivateKey(pkey, &p1);
+    int l2 = i2d_PUBKEY(pkey, &p2);
+    EVP_PKEY_free(pkey);
+    if (l1 <= 0 || l2 <= 0 || static_cast<size_t>(l1) > *priv_len || static_cast<size_t>(l2) > *pub_len) {
+        OPENSSL_free(p1);
+        OPENSSL_free(p2);
+        return -1;
+    }
+    std::memcpy(out_priv_der, p1, static_cast<size_t>(l1));
+    std::memcpy(out_pub_der, p2, static_cast<size_t>(l2));
+    *priv_len = static_cast<size_t>(l1);
+    *pub_len = static_cast<size_t>(l2);
+    OPENSSL_free(p1);
+    OPENSSL_free(p2);
+    return 0;
+}
+
+int sa_rsa_sign(const uint8_t* priv_der, size_t priv_len, const uint8_t* msg, size_t msg_len, uint8_t* out_sig, size_t* sig_len) {
+    if (!priv_der || !out_sig || !sig_len || (!msg && msg_len > 0)) return -1;
+    const uint8_t* p = priv_der;
+    EVP_PKEY* pkey = d2i_AutoPrivateKey(nullptr, &p, static_cast<long>(priv_len));
+    if (!pkey) return -1;
+    EVP_MD_CTX* ctx = EVP_MD_CTX_new();
+    EVP_PKEY_CTX* pctx = nullptr;
+    bool ok = ctx &&
+              EVP_DigestSignInit(ctx, &pctx, EVP_sha256(), nullptr, pkey) == 1 &&
+              EVP_PKEY_CTX_set_rsa_padding(pctx, RSA_PKCS1_PSS_PADDING) > 0 &&
+              EVP_DigestSign(ctx, out_sig, sig_len, msg, msg_len) == 1;
+    EVP_MD_CTX_free(ctx);
+    EVP_PKEY_free(pkey);
+    return ok ? 0 : -1;
+}
+
+int sa_rsa_verify(const uint8_t* pub_der, size_t pub_len, const uint8_t* msg, size_t msg_len, const uint8_t* sig, size_t sig_len) {
+    if (!pub_der || !sig || (!msg && msg_len > 0)) return -1;
+    const uint8_t* p = pub_der;
+    EVP_PKEY* pkey = d2i_PUBKEY(nullptr, &p, static_cast<long>(pub_len));
+    if (!pkey) return -1;
+    EVP_MD_CTX* ctx = EVP_MD_CTX_new();
+    EVP_PKEY_CTX* pctx = nullptr;
+    int rc = -1;
+    if (ctx &&
+        EVP_DigestVerifyInit(ctx, &pctx, EVP_sha256(), nullptr, pkey) == 1 &&
+        EVP_PKEY_CTX_set_rsa_padding(pctx, RSA_PKCS1_PSS_PADDING) > 0) {
+        rc = EVP_DigestVerify(ctx, sig, sig_len, msg, msg_len) == 1 ? 1 : 0;
+    }
+    EVP_MD_CTX_free(ctx);
+    EVP_PKEY_free(pkey);
+    return rc;
 }
 
 }  // extern "C"

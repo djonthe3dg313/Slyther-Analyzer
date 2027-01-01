@@ -523,3 +523,49 @@ def test_all_chain_pqc_libraries_and_multiplatform_scanner(tmp_path) -> None:
         assert expected_rule in {f.rule_id for f in scan_path(p)}
 
 
+def test_new_hash_and_signature_native_libraries() -> None:
+    import hashlib
+
+    # Native C++23 / OpenSSL 3.x hashes
+    assert sc.instantiate_component("blake2", variant="blake2b").hash(b"abc") == hashlib.blake2b(b"abc").digest()
+    assert len(sc.instantiate_component("blake2", variant="blake2s").hash(b"abc")) == 32
+    assert sc.instantiate_component("sha2", bits=256).hash(b"abc") == hashlib.sha256(b"abc").digest()
+    assert sc.instantiate_component("sha3", bits=256).hash(b"abc") == hashlib.sha3_256(b"abc").digest()
+    assert len(sc.instantiate_component("sm3").hash(b"abc")) == 32
+    assert len(sc.instantiate_component("ripemd160").hash(b"abc")) == 20
+    assert sc.instantiate_component("legacy-md5-sha1", algorithm="md5").hash(b"abc") == hashlib.md5(b"abc").digest()
+    assert len(sc.instantiate_component("poseidon").hash_elements([1, 2, 3])) == 2
+
+    # Lean Rust Keccak-256 (standard Ethereum vector for "") & BLAKE3 (standard empty vector)
+    k256 = sc.instantiate_component("keccak256")
+    assert k256.backend == "native_rust"
+    assert k256.hash(b"").hex() == "c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"
+
+    b3 = sc.instantiate_component("blake3")
+    assert b3.backend == "native_rust"
+    assert b3.hash(b"").hex() == "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+    assert len(b3.hash(b"X" * 3000)) == 32
+
+    # Native Rust BLS, FALCON, McEliece & OpenSSL 3.x RSA-PSS
+    for name in ("bls", "falcon"):
+        eng = sc.instantiate_component(name)
+        assert eng.backend == "native_rust"
+        pk, sk = eng.generate_keypair()
+        sig = eng.sign(sk, b"msg")
+        assert eng.verify(pk, b"msg", sig) is True
+        assert eng.verify(pk, b"bad", sig) is False
+
+    mc = sc.instantiate_component("mceliece")
+    assert mc.backend == "native_rust"
+    mpk, _ = mc.generate_keypair()
+    mct, mss = mc.encapsulate(mpk)
+    assert len(mct) == 64 and len(mss) == 32
+
+    rsa = sc.instantiate_component("rsa", bits=2048)
+    assert rsa.backend == "native_cpp23"
+    rpub, rpriv = rsa.generate_keypair()
+    rsig = rsa.sign(rpriv, b"rsa-pss-msg")
+    assert rsa.verify(rpub, b"rsa-pss-msg", rsig) is True
+    assert rsa.verify(rpub, b"rsa-pss-bad", rsig) is False
+
+

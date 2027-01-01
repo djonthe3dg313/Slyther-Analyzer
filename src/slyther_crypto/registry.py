@@ -7,17 +7,35 @@ from typing import Any, Callable, Literal
 
 from slyther_crypto.algo_engines import UnitNormKernelEngine
 from slyther_crypto.chains import CHAIN_SPECS, ChainPQCEngine
-from slyther_crypto.hashes import AsconEngine, KangarooTwelveEngine, RescuePrimeEngine
+from slyther_crypto.hashes import (
+    AsconEngine,
+    BLAKE2Engine,
+    BLAKE3Engine,
+    KangarooTwelveEngine,
+    Keccak256Engine,
+    LegacyHashAuditEngine,
+    PoseidonZKEngine,
+    RescuePrimeEngine,
+    RIPEMD160Engine,
+    SHA2Engine,
+    SHA3Engine,
+    SM3Engine,
+)
 from slyther_crypto.maturity import MaturityTier, get_maturity_tier
 from slyther_crypto.pqc import MLDSA87, MLKEM1024, SLHDSA
 from slyther_crypto.pi_pqc import PiPQCBridgeAttestor
 from slyther_crypto.pqc_engines import (
+    BLSSignatureEngine,
+    ClassicMcElieceEngine,
+    FalconSignatureEngine,
     MAYOMultivariateEngine,
     MLKEMKyberEngine,
     NTRULatticeEngine,
+    RSASignatureEngine,
     SQIsignIsogenyEngine,
 )
 from slyther_crypto.qkd import QKDBB84Engine
+from slyther_crypto.signing import Ed25519Signer, Secp256k1Signer
 from slyther_crypto.stateful_sigs import LMSHSSEngine, XMSSEngine
 from slyther_crypto.stellar import StellarPQCSigner
 
@@ -244,6 +262,21 @@ def _build_registry() -> dict[str, ComponentSpec]:
             description="Stellar & Soroban StrKey + Ed25519 + ML-DSA-87/SLH-DSA hybrid signer",
             factory=StellarPQCSigner,
         ),
+        ComponentSpec(name="blake2", category="hash", maturity=get_maturity_tier("blake2"), backend="native_cpp23", description="BLAKE2b/BLAKE2s (OpenSSL 3.x)", factory=BLAKE2Engine),
+        ComponentSpec(name="blake3", category="hash", maturity=get_maturity_tier("blake3"), backend="native_rust", description="BLAKE3 parallel tree hash (lean Rust)", factory=BLAKE3Engine),
+        ComponentSpec(name="keccak256", category="hash", maturity=get_maturity_tier("keccak256"), backend="native_rust", description="Ethereum/Solidity Keccak-256 (lean Rust)", factory=Keccak256Engine),
+        ComponentSpec(name="poseidon", category="hash", maturity=get_maturity_tier("poseidon"), backend="native_cpp23", description="Poseidon ZK Goldilocks hash (C++23)", factory=PoseidonZKEngine),
+        ComponentSpec(name="ripemd160", category="hash", maturity=get_maturity_tier("ripemd160"), backend="native_cpp23", description="Bitcoin RIPEMD-160 / HASH160 (C++23)", factory=RIPEMD160Engine),
+        ComponentSpec(name="sm3", category="hash", maturity=get_maturity_tier("sm3"), backend="native_cpp23", description="SM3 256-bit hash (OpenSSL 3.x)", factory=SM3Engine),
+        ComponentSpec(name="sha2", category="hash", maturity=get_maturity_tier("sha2"), backend="native_cpp23", description="SHA-256/SHA-512 (OpenSSL 3.x)", factory=SHA2Engine),
+        ComponentSpec(name="sha3", category="hash", maturity=get_maturity_tier("sha3"), backend="native_cpp23", description="SHA3-256/SHA3-512 (OpenSSL 3.x)", factory=SHA3Engine),
+        ComponentSpec(name="legacy-md5-sha1", category="hash", maturity=get_maturity_tier("legacy-md5-sha1"), backend="native_cpp23", description="Legacy MD5/SHA-1 audit-only hash", factory=LegacyHashAuditEngine),
+        ComponentSpec(name="bls", category="pqc", maturity=get_maturity_tier("bls"), backend="native_rust", description="BLS12-381 signature library (lean Rust)", factory=BLSSignatureEngine),
+        ComponentSpec(name="falcon", category="pqc", maturity=get_maturity_tier("falcon"), backend="native_rust", description="FALCON lattice signature library (lean Rust)", factory=FalconSignatureEngine),
+        ComponentSpec(name="mceliece", category="pqc", maturity=get_maturity_tier("mceliece"), backend="native_rust", description="Classic McEliece KEM library (lean Rust)", factory=ClassicMcElieceEngine),
+        ComponentSpec(name="rsa", category="pqc", maturity=get_maturity_tier("rsa"), backend="native_cpp23", description="RSA-PSS 2048+ signature library (OpenSSL 3.x)", factory=RSASignatureEngine),
+        ComponentSpec(name="ecdsa", category="pqc", maturity=get_maturity_tier("ecdsa"), backend="production_native", description="ECDSA secp256k1 signer", factory=Secp256k1Signer),
+        ComponentSpec(name="eddsa", category="pqc", maturity=get_maturity_tier("eddsa"), backend="production_native", description="EdDSA Ed25519 signer", factory=Ed25519Signer),
     ]
     for ticker, cspec in CHAIN_SPECS.items():
         slug = ticker.lower().replace("_", "-")

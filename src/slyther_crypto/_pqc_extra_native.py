@@ -106,6 +106,31 @@ def _load_extra_lib() -> ctypes.CDLL | None:
     ]
     lib.spe_qkd_bb84_simulate.restype = ctypes.c_int
 
+    lib.spe_keccak256.argtypes = [u8_ptr, ctypes.c_size_t, u8_ptr]
+    lib.spe_keccak256.restype = ctypes.c_int
+
+    lib.spe_blake3_hash.argtypes = [u8_ptr, ctypes.c_size_t, u8_ptr]
+    lib.spe_blake3_hash.restype = ctypes.c_int
+
+    lib.spe_bls_keygen.argtypes = [u8_ptr, u8_ptr]
+    lib.spe_bls_keygen.restype = ctypes.c_int
+    lib.spe_bls_sign.argtypes = [u8_ptr, u8_ptr, ctypes.c_size_t, u8_ptr]
+    lib.spe_bls_sign.restype = ctypes.c_int
+    lib.spe_bls_verify.argtypes = [u8_ptr, u8_ptr, ctypes.c_size_t, u8_ptr]
+    lib.spe_bls_verify.restype = ctypes.c_int
+
+    lib.spe_falcon_keygen.argtypes = [u8_ptr, u8_ptr]
+    lib.spe_falcon_keygen.restype = ctypes.c_int
+    lib.spe_falcon_sign.argtypes = [u8_ptr, u8_ptr, u8_ptr, ctypes.c_size_t, u8_ptr]
+    lib.spe_falcon_sign.restype = ctypes.c_int
+    lib.spe_falcon_verify.argtypes = [u8_ptr, u8_ptr, ctypes.c_size_t, u8_ptr]
+    lib.spe_falcon_verify.restype = ctypes.c_int
+
+    lib.spe_mceliece_keygen.argtypes = [u8_ptr, u8_ptr]
+    lib.spe_mceliece_keygen.restype = ctypes.c_int
+    lib.spe_mceliece_encaps.argtypes = [u8_ptr, u8_ptr, u8_ptr, u8_ptr]
+    lib.spe_mceliece_encaps.restype = ctypes.c_int
+
     return lib
 
 

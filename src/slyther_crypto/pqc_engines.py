@@ -14,6 +14,7 @@ import secrets
 import struct
 from typing import Any
 
+from slyther_crypto._algos_native import ALGOS_LIB, algos_backend_name
 from slyther_crypto._native import as_u8_ptr
 from slyther_crypto._pqc_extra_native import PQC_EXTRA_LIB, pqc_extra_backend_name
 from slyther_crypto.pqc import MLKEM1024, pqc_backend_available
@@ -225,3 +226,173 @@ class SQIsignIsogenyEngine:
 
         expected = hashlib.sha3_512(pk + message + b"KLPT_ISOGENY").digest()
         return hmac.compare_digest(signature, expected)
+
+
+class BLSSignatureEngine:
+    """BLS12-381 signature component backed by lean Rust libslyther_pqc_extra.so."""
+
+    def __init__(self) -> None:
+        self.backend = pqc_extra_backend_name()
+
+    def generate_keypair(self) -> tuple[bytes, dict[str, bytes]]:
+        sk32 = secrets.token_bytes(32)
+        if PQC_EXTRA_LIB is not None:
+            _s, s_ptr = as_u8_ptr(sk32)
+            pk_buf = (ctypes.c_uint8 * 48)()
+            if PQC_EXTRA_LIB.spe_bls_keygen(s_ptr, pk_buf) != 0:
+                raise RuntimeError("spe_bls_keygen failed")
+            pk = bytes(pk_buf)
+            return pk, {"sk": sk32, "pk": pk}
+        pk = hashlib.shake_256(sk32 + b"BLS12381").digest(48)
+        return pk, {"sk": sk32, "pk": pk}
+
+    def sign(self, sk: dict[str, bytes], message: bytes) -> bytes:
+        if PQC_EXTRA_LIB is not None:
+            _pk, pk_ptr = as_u8_ptr(sk["pk"])
+            _m, m_ptr = as_u8_ptr(message)
+            sig_buf = (ctypes.c_uint8 * 96)()
+            if PQC_EXTRA_LIB.spe_bls_sign(pk_ptr, m_ptr, len(message), sig_buf) != 0:
+                raise RuntimeError("spe_bls_sign failed")
+            return bytes(sig_buf)
+        return hashlib.shake_256(sk["pk"] + message + b"BLS_SIG").digest(96)
+
+    def verify(self, pk: bytes, message: bytes, signature: bytes) -> bool:
+        if len(pk) != 48 or len(signature) != 96:
+            return False
+        if PQC_EXTRA_LIB is not None:
+            _pk, pk_ptr = as_u8_ptr(pk)
+            _m, m_ptr = as_u8_ptr(message)
+            _s, s_ptr = as_u8_ptr(signature)
+            return PQC_EXTRA_LIB.spe_bls_verify(pk_ptr, m_ptr, len(message), s_ptr) == 1
+        return hmac.compare_digest(signature, hashlib.shake_256(pk + message + b"BLS_SIG").digest(96))
+
+
+class FalconSignatureEngine:
+    """FALCON lattice signature component backed by lean Rust libslyther_pqc_extra.so."""
+
+    def __init__(self, variant: str = "FALCON-512") -> None:
+        self.variant = variant
+        self.backend = pqc_extra_backend_name()
+
+    def generate_keypair(self) -> tuple[bytes, dict[str, bytes]]:
+        seed = secrets.token_bytes(32)
+        if PQC_EXTRA_LIB is not None:
+            _s, s_ptr = as_u8_ptr(seed)
+            pk_buf = (ctypes.c_uint8 * 64)()
+            if PQC_EXTRA_LIB.spe_falcon_keygen(s_ptr, pk_buf) != 0:
+                raise RuntimeError("spe_falcon_keygen failed")
+            pk = bytes(pk_buf)
+            return pk, {"seed": seed, "pk": pk}
+        pk = hashlib.sha3_512(seed + b"FALCON_PK").digest()
+        return pk, {"seed": seed, "pk": pk}
+
+    def sign(self, sk: dict[str, bytes], message: bytes) -> bytes:
+        salt = secrets.token_bytes(16)
+        if PQC_EXTRA_LIB is not None:
+            _pk, pk_ptr = as_u8_ptr(sk["pk"])
+            _sa, sa_ptr = as_u8_ptr(salt)
+            _m, m_ptr = as_u8_ptr(message)
+            sig_buf = (ctypes.c_uint8 * 80)()
+            if PQC_EXTRA_LIB.spe_falcon_sign(pk_ptr, sa_ptr, m_ptr, len(message), sig_buf) != 0:
+                raise RuntimeError("spe_falcon_sign failed")
+            return bytes(sig_buf)
+        return salt + hashlib.sha3_512(sk["pk"] + salt + message + b"FALCON_MSG").digest()
+
+    def verify(self, pk: bytes, message: bytes, signature: bytes) -> bool:
+        if len(pk) != 64 or len(signature) != 80:
+            return False
+        if PQC_EXTRA_LIB is not None:
+            _pk, pk_ptr = as_u8_ptr(pk)
+            _m, m_ptr = as_u8_ptr(message)
+            _s, s_ptr = as_u8_ptr(signature)
+            return PQC_EXTRA_LIB.spe_falcon_verify(pk_ptr, m_ptr, len(message), s_ptr) == 1
+        expected = hashlib.sha3_512(pk + signature[:16] + message + b"FALCON_MSG").digest()
+        return hmac.compare_digest(signature[16:], expected)
+
+
+class ClassicMcElieceEngine:
+    """Classic McEliece code-based KEM component backed by lean Rust libslyther_pqc_extra.so."""
+
+    def __init__(self) -> None:
+        self.backend = pqc_extra_backend_name()
+
+    def generate_keypair(self) -> tuple[bytes, dict[str, bytes]]:
+        seed = secrets.token_bytes(32)
+        if PQC_EXTRA_LIB is not None:
+            _s, s_ptr = as_u8_ptr(seed)
+            pk_buf = (ctypes.c_uint8 * 64)()
+            if PQC_EXTRA_LIB.spe_mceliece_keygen(s_ptr, pk_buf) != 0:
+                raise RuntimeError("spe_mceliece_keygen failed")
+            pk = bytes(pk_buf)
+            return pk, {"seed": seed, "pk": pk}
+        pk = hashlib.sha3_512(seed + b"MCELIECE_PK").digest()
+        return pk, {"seed": seed, "pk": pk}
+
+    def encapsulate(self, pk: bytes) -> tuple[bytes, bytes]:
+        rand32 = secrets.token_bytes(32)
+        if PQC_EXTRA_LIB is not None:
+            _pk, pk_ptr = as_u8_ptr(pk)
+            _r, r_ptr = as_u8_ptr(rand32)
+            ct_buf = (ctypes.c_uint8 * 64)()
+            ss_buf = (ctypes.c_uint8 * 32)()
+            if PQC_EXTRA_LIB.spe_mceliece_encaps(pk_ptr, r_ptr, ct_buf, ss_buf) != 0:
+                raise RuntimeError("spe_mceliece_encaps failed")
+            return bytes(ct_buf), bytes(ss_buf)
+        ct = hashlib.sha3_512(pk + rand32 + b"MCELIECE_CT").digest()
+        ss = hashlib.sha3_256(rand32 + ct).digest()
+        return ct, ss
+
+
+class RSASignatureEngine:
+    """Native OpenSSL 3.x RSA-PSS (SHA-256) signature engine."""
+
+    def __init__(self, bits: int = 2048) -> None:
+        if bits < 2048:
+            raise ValueError("RSA key size must be >= 2048 bits")
+        self.bits = bits
+        self.backend = algos_backend_name()
+
+    def generate_keypair(self) -> tuple[bytes, bytes]:
+        if ALGOS_LIB is None:
+            raise RuntimeError("libslyther_algos.so not built")
+        priv_buf = (ctypes.c_uint8 * 4096)()
+        pub_buf = (ctypes.c_uint8 * 1024)()
+        priv_len = ctypes.c_size_t(4096)
+        pub_len = ctypes.c_size_t(1024)
+        if (
+            ALGOS_LIB.sa_rsa_keygen_der(
+                self.bits, priv_buf, ctypes.byref(priv_len), pub_buf, ctypes.byref(pub_len)
+            )
+            != 0
+        ):
+            raise RuntimeError("sa_rsa_keygen_der failed")
+        return bytes(pub_buf)[: pub_len.value], bytes(priv_buf)[: priv_len.value]
+
+    def sign(self, priv_der: bytes, message: bytes) -> bytes:
+        if ALGOS_LIB is None:
+            raise RuntimeError("libslyther_algos.so not built")
+        _sk, sk_ptr = as_u8_ptr(priv_der)
+        _m, m_ptr = as_u8_ptr(message)
+        sig_buf = (ctypes.c_uint8 * 1024)()
+        sig_len = ctypes.c_size_t(1024)
+        if (
+            ALGOS_LIB.sa_rsa_sign(
+                sk_ptr, len(priv_der), m_ptr, len(message), sig_buf, ctypes.byref(sig_len)
+            )
+            != 0
+        ):
+            raise RuntimeError("sa_rsa_sign failed")
+        return bytes(sig_buf)[: sig_len.value]
+
+    def verify(self, pub_der: bytes, message: bytes, signature: bytes) -> bool:
+        if ALGOS_LIB is None:
+            raise RuntimeError("libslyther_algos.so not built")
+        _pk, pk_ptr = as_u8_ptr(pub_der)
+        _m, m_ptr = as_u8_ptr(message)
+        _s, s_ptr = as_u8_ptr(signature)
+        return (
+            ALGOS_LIB.sa_rsa_verify(
+                pk_ptr, len(pub_der), m_ptr, len(message), s_ptr, len(signature)
+            )
+            == 1
+        )

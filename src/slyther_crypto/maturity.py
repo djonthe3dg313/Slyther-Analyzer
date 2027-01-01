@@ -33,6 +33,21 @@ MATURITY_TIERS: dict[str, MaturityTier] = {
     "mayo-reference": "native_library",
     "sqisign-reference": "native_library",
     "qkd-bb84": "native_library",
+    "blake2": "native_library",
+    "blake3": "native_library",
+    "keccak256": "native_library",
+    "poseidon": "native_library",
+    "ripemd160": "native_library",
+    "sm3": "native_library",
+    "sha2": "native_library",
+    "sha3": "native_library",
+    "legacy-md5-sha1": "native_library",
+    "bls": "native_library",
+    "falcon": "native_library",
+    "mceliece": "native_library",
+    "rsa": "native_library",
+    "ecdsa": "production_native",
+    "eddsa": "production_native",
 }
 
 

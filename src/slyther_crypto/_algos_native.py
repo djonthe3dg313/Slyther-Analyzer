@@ -78,6 +78,31 @@ def _load_algos_lib() -> ctypes.CDLL | None:
     ]
     lib.sa_algo_batch_unit_norm.restype = ctypes.c_int
 
+    for fn in ("sa_blake2b", "sa_blake2s", "sa_legacy_md5", "sa_legacy_sha1", "sa_sm3", "sa_sha256", "sa_sha512", "sa_sha3_256", "sa_sha3_512", "sa_ripemd160"):
+        getattr(lib, fn).argtypes = [u8_ptr, ctypes.c_size_t, u8_ptr]
+        getattr(lib, fn).restype = ctypes.c_int
+
+    lib.sa_poseidon_hash.argtypes = [
+        u64_ptr,
+        ctypes.c_size_t,
+        u64_ptr,
+        ctypes.c_size_t,
+        ctypes.c_size_t,
+        ctypes.c_size_t,
+        ctypes.c_size_t,
+    ]
+    lib.sa_poseidon_hash.restype = ctypes.c_int
+
+    sz_ptr = ctypes.POINTER(ctypes.c_size_t)
+    lib.sa_rsa_keygen_der.argtypes = [ctypes.c_uint32, u8_ptr, sz_ptr, u8_ptr, sz_ptr]
+    lib.sa_rsa_keygen_der.restype = ctypes.c_int
+
+    lib.sa_rsa_sign.argtypes = [u8_ptr, ctypes.c_size_t, u8_ptr, ctypes.c_size_t, u8_ptr, sz_ptr]
+    lib.sa_rsa_sign.restype = ctypes.c_int
+
+    lib.sa_rsa_verify.argtypes = [u8_ptr, ctypes.c_size_t, u8_ptr, ctypes.c_size_t, u8_ptr, ctypes.c_size_t]
+    lib.sa_rsa_verify.restype = ctypes.c_int
+
     return lib
 
 

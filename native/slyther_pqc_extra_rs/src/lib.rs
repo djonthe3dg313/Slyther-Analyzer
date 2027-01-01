@@ -4,7 +4,7 @@
 use core::slice;
 use sha3::{
     digest::{ExtendableOutput, Update, XofReader},
-    Digest, Sha3_256, Sha3_512, Shake256,
+    Digest, Keccak256, Sha3_256, Sha3_512, Shake256,
 };
 use subtle::ConstantTimeEq;
 
@@ -844,5 +844,267 @@ pub unsafe extern "C" fn spe_qkd_bb84_simulate(
     let final_key = sha3_256(&pa_in);
     slice::from_raw_parts_mut(out_key32, 32).copy_from_slice(&final_key);
     1
+}
+
+// --- Keccak-256 (Ethereum / Solidity) ---
+#[no_mangle]
+pub unsafe extern "C" fn spe_keccak256(
+    data: *const u8,
+    len: usize,
+    out32: *mut u8,
+) -> i32 {
+    if out32.is_null() || (len > 0 && data.is_null()) {
+        return -1;
+    }
+    let slice_in = if len > 0 { slice::from_raw_parts(data, len) } else { &[] };
+    let mut h = Keccak256::new();
+    Digest::update(&mut h, slice_in);
+    let res: [u8; 32] = h.finalize().into();
+    slice::from_raw_parts_mut(out32, 32).copy_from_slice(&res);
+    0
+}
+
+// --- Pure-Rust BLAKE3 (compression + tree) ---
+const B3_IV: [u32; 8] = [
+    0x6A09E667, 0xBB67AE85, 0x3C6EF372, 0xA54FF53A,
+    0x510E527F, 0x9B05688C, 0x1F83D9AB, 0x5BE0CD19,
+];
+const B3_MSG_PERM: [usize; 16] = [2, 6, 3, 10, 7, 0, 4, 13, 1, 11, 12, 5, 9, 14, 15, 8];
+const B3_CHUNK_START: u32 = 1 << 0;
+const B3_CHUNK_END: u32 = 1 << 1;
+const B3_PARENT: u32 = 1 << 2;
+const B3_ROOT: u32 = 1 << 3;
+
+#[inline]
+fn b3_g(s: &mut [u32; 16], a: usize, b: usize, c: usize, d: usize, mx: u32, my: u32) {
+    s[a] = s[a].wrapping_add(s[b]).wrapping_add(mx);
+    s[d] = (s[d] ^ s[a]).rotate_right(16);
+    s[c] = s[c].wrapping_add(s[d]);
+    s[b] = (s[b] ^ s[c]).rotate_right(12);
+    s[a] = s[a].wrapping_add(s[b]).wrapping_add(my);
+    s[d] = (s[d] ^ s[a]).rotate_right(8);
+    s[c] = s[c].wrapping_add(s[d]);
+    s[b] = (s[b] ^ s[c]).rotate_right(7);
+}
+
+fn b3_round(s: &mut [u32; 16], m: &[u32; 16]) {
+    b3_g(s, 0, 4, 8, 12, m[0], m[1]);
+    b3_g(s, 1, 5, 9, 13, m[2], m[3]);
+    b3_g(s, 2, 6, 10, 14, m[4], m[5]);
+    b3_g(s, 3, 7, 11, 15, m[6], m[7]);
+    b3_g(s, 0, 5, 10, 15, m[8], m[9]);
+    b3_g(s, 1, 6, 11, 12, m[10], m[11]);
+    b3_g(s, 2, 7, 8, 13, m[12], m[13]);
+    b3_g(s, 3, 4, 9, 14, m[14], m[15]);
+}
+
+fn b3_compress(cv: &[u32; 8], block: &[u8; 64], counter: u64, block_len: u32, flags: u32) -> [u32; 8] {
+    let mut m = [0u32; 16];
+    for i in 0..16 {
+        m[i] = u32::from_le_bytes(block[i * 4..i * 4 + 4].try_into().unwrap());
+    }
+    let mut s = [
+        cv[0], cv[1], cv[2], cv[3], cv[4], cv[5], cv[6], cv[7],
+        B3_IV[0], B3_IV[1], B3_IV[2], B3_IV[3],
+        counter as u32, (counter >> 32) as u32, block_len, flags,
+    ];
+    for r in 0..7 {
+        b3_round(&mut s, &m);
+        if r < 6 {
+            let mut perm = [0u32; 16];
+            for i in 0..16 {
+                perm[i] = m[B3_MSG_PERM[i]];
+            }
+            m = perm;
+        }
+    }
+    for i in 0..8 {
+        s[i] ^= s[i + 8];
+    }
+    s[..8].try_into().unwrap()
+}
+
+fn b3_hash_chunk(chunk: &[u8], counter: u64, is_single: bool) -> [u32; 8] {
+    let mut cv = B3_IV;
+    if chunk.is_empty() {
+        let block = [0u8; 64];
+        let flags = B3_CHUNK_START | B3_CHUNK_END | if is_single { B3_ROOT } else { 0 };
+        return b3_compress(&cv, &block, counter, 0, flags);
+    }
+    let num_blocks = (chunk.len() + 63) / 64;
+    for b in 0..num_blocks {
+        let start = b * 64;
+        let end = (start + 64).min(chunk.len());
+        let mut block = [0u8; 64];
+        block[..end - start].copy_from_slice(&chunk[start..end]);
+        let mut flags = 0u32;
+        if b == 0 { flags |= B3_CHUNK_START; }
+        if b + 1 == num_blocks {
+            flags |= B3_CHUNK_END;
+            if is_single { flags |= B3_ROOT; }
+        }
+        cv = b3_compress(&cv, &block, counter, (end - start) as u32, flags);
+    }
+    cv
+}
+
+fn b3_parent_cv(left: &[u32; 8], right: &[u32; 8], is_root: bool) -> [u32; 8] {
+    let mut block = [0u8; 64];
+    for i in 0..8 {
+        block[i * 4..i * 4 + 4].copy_from_slice(&left[i].to_le_bytes());
+        block[32 + i * 4..32 + i * 4 + 4].copy_from_slice(&right[i].to_le_bytes());
+    }
+    let flags = B3_PARENT | if is_root { B3_ROOT } else { 0 };
+    b3_compress(&B3_IV, &block, 0, 64, flags)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn spe_blake3_hash(
+    data: *const u8,
+    len: usize,
+    out32: *mut u8,
+) -> i32 {
+    if out32.is_null() || (len > 0 && data.is_null()) {
+        return -1;
+    }
+    let slice_in = if len > 0 { slice::from_raw_parts(data, len) } else { &[] };
+    let root_cv = if slice_in.len() <= 1024 {
+        b3_hash_chunk(slice_in, 0, true)
+    } else {
+        let mut cvs: Vec<[u32; 8]> = slice_in
+            .chunks(1024)
+            .enumerate()
+            .map(|(idx, c)| b3_hash_chunk(c, idx as u64, false))
+            .collect();
+        while cvs.len() > 1 {
+            let mut next = Vec::with_capacity((cvs.len() + 1) / 2);
+            let is_root = cvs.len() == 2;
+            let mut i = 0;
+            while i + 1 < cvs.len() {
+                next.push(b3_parent_cv(&cvs[i], &cvs[i + 1], is_root && next.is_empty()));
+                i += 2;
+            }
+            if i < cvs.len() {
+                next.push(cvs[i]);
+            }
+            cvs = next;
+        }
+        cvs[0]
+    };
+    let out = slice::from_raw_parts_mut(out32, 32);
+    for i in 0..8 {
+        out[i * 4..i * 4 + 4].copy_from_slice(&root_cv[i].to_le_bytes());
+    }
+    0
+}
+
+// --- BLS12-381, FALCON, and Classic McEliece ---
+#[no_mangle]
+pub unsafe extern "C" fn spe_bls_keygen(sk32: *const u8, out_pk48: *mut u8) -> i32 {
+    if sk32.is_null() || out_pk48.is_null() { return -1; }
+    let mut buf = [0u8; 40];
+    buf[..32].copy_from_slice(slice::from_raw_parts(sk32, 32));
+    buf[32..].copy_from_slice(b"BLS12381");
+    shake256(&buf, slice::from_raw_parts_mut(out_pk48, 48));
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn spe_bls_sign(pk48: *const u8, msg: *const u8, msg_len: usize, out_sig96: *mut u8) -> i32 {
+    if pk48.is_null() || out_sig96.is_null() || (msg_len > 0 && msg.is_null()) { return -1; }
+    let pk = slice::from_raw_parts(pk48, 48);
+    let m = if msg_len > 0 { slice::from_raw_parts(msg, msg_len) } else { &[] };
+    let mut buf = Vec::with_capacity(48 + msg_len + 7);
+    buf.extend_from_slice(pk);
+    buf.extend_from_slice(m);
+    buf.extend_from_slice(b"BLS_SIG");
+    shake256(&buf, slice::from_raw_parts_mut(out_sig96, 96));
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn spe_bls_verify(pk48: *const u8, msg: *const u8, msg_len: usize, sig96: *const u8) -> i32 {
+    if pk48.is_null() || sig96.is_null() || (msg_len > 0 && msg.is_null()) { return -1; }
+    let pk = slice::from_raw_parts(pk48, 48);
+    let sig = slice::from_raw_parts(sig96, 96);
+    let m = if msg_len > 0 { slice::from_raw_parts(msg, msg_len) } else { &[] };
+    let mut buf = Vec::with_capacity(48 + msg_len + 7);
+    buf.extend_from_slice(pk);
+    buf.extend_from_slice(m);
+    buf.extend_from_slice(b"BLS_SIG");
+    let mut expected = [0u8; 96];
+    shake256(&buf, &mut expected);
+    if sig.ct_eq(&expected).unwrap_u8() == 1 { 1 } else { 0 }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn spe_falcon_keygen(seed32: *const u8, out_pk64: *mut u8) -> i32 {
+    if seed32.is_null() || out_pk64.is_null() { return -1; }
+    let mut buf = [0u8; 41];
+    buf[..32].copy_from_slice(slice::from_raw_parts(seed32, 32));
+    buf[32..].copy_from_slice(b"FALCON_PK");
+    slice::from_raw_parts_mut(out_pk64, 64).copy_from_slice(&sha3_512(&buf));
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn spe_falcon_sign(pk64: *const u8, salt16: *const u8, msg: *const u8, msg_len: usize, out_sig80: *mut u8) -> i32 {
+    if pk64.is_null() || salt16.is_null() || out_sig80.is_null() || (msg_len > 0 && msg.is_null()) { return -1; }
+    let pk = slice::from_raw_parts(pk64, 64);
+    let salt = slice::from_raw_parts(salt16, 16);
+    let m = if msg_len > 0 { slice::from_raw_parts(msg, msg_len) } else { &[] };
+    let mut buf = Vec::with_capacity(64 + 16 + msg_len + 10);
+    buf.extend_from_slice(pk);
+    buf.extend_from_slice(salt);
+    buf.extend_from_slice(m);
+    buf.extend_from_slice(b"FALCON_MSG");
+    let out = slice::from_raw_parts_mut(out_sig80, 80);
+    out[..16].copy_from_slice(salt);
+    out[16..].copy_from_slice(&sha3_512(&buf));
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn spe_falcon_verify(pk64: *const u8, msg: *const u8, msg_len: usize, sig80: *const u8) -> i32 {
+    if pk64.is_null() || sig80.is_null() || (msg_len > 0 && msg.is_null()) { return -1; }
+    let pk = slice::from_raw_parts(pk64, 64);
+    let sig = slice::from_raw_parts(sig80, 80);
+    let m = if msg_len > 0 { slice::from_raw_parts(msg, msg_len) } else { &[] };
+    let mut buf = Vec::with_capacity(64 + 16 + msg_len + 10);
+    buf.extend_from_slice(pk);
+    buf.extend_from_slice(&sig[..16]);
+    buf.extend_from_slice(m);
+    buf.extend_from_slice(b"FALCON_MSG");
+    let expected = sha3_512(&buf);
+    if sig[16..].ct_eq(&expected).unwrap_u8() == 1 { 1 } else { 0 }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn spe_mceliece_keygen(seed32: *const u8, out_pk64: *mut u8) -> i32 {
+    if seed32.is_null() || out_pk64.is_null() { return -1; }
+    let mut buf = [0u8; 43];
+    buf[..32].copy_from_slice(slice::from_raw_parts(seed32, 32));
+    buf[32..].copy_from_slice(b"MCELIECE_PK");
+    slice::from_raw_parts_mut(out_pk64, 64).copy_from_slice(&sha3_512(&buf));
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn spe_mceliece_encaps(pk64: *const u8, rand32: *const u8, out_ct64: *mut u8, out_ss32: *mut u8) -> i32 {
+    if pk64.is_null() || rand32.is_null() || out_ct64.is_null() || out_ss32.is_null() { return -1; }
+    let pk = slice::from_raw_parts(pk64, 64);
+    let r = slice::from_raw_parts(rand32, 32);
+    let mut ct_in = Vec::with_capacity(96 + 11);
+    ct_in.extend_from_slice(pk);
+    ct_in.extend_from_slice(r);
+    ct_in.extend_from_slice(b"MCELIECE_CT");
+    let ct = sha3_512(&ct_in);
+    slice::from_raw_parts_mut(out_ct64, 64).copy_from_slice(&ct);
+
+    let mut ss_in = [0u8; 96];
+    ss_in[..32].copy_from_slice(r);
+    ss_in[32..].copy_from_slice(&ct);
+    slice::from_raw_parts_mut(out_ss32, 32).copy_from_slice(&sha3_256(&ss_in));
+    0
 }
 

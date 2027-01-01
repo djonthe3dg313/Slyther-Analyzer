@@ -63,4 +63,29 @@ int sa_algo_batch_unit_norm(
     size_t dims,
     double* out_matrix);
 
+int sa_blake2b(const uint8_t* data, size_t len, uint8_t* out64);
+int sa_blake2s(const uint8_t* data, size_t len, uint8_t* out32);
+int sa_legacy_md5(const uint8_t* data, size_t len, uint8_t* out16);
+int sa_legacy_sha1(const uint8_t* data, size_t len, uint8_t* out20);
+
+int sa_poseidon_hash(
+    const uint64_t* elems,
+    size_t num_elems,
+    uint64_t* out_rate,
+    size_t t,
+    size_t rate,
+    size_t full_rounds,
+    size_t partial_rounds);
+
+int sa_sm3(const uint8_t* data, size_t len, uint8_t* out32);
+int sa_sha256(const uint8_t* data, size_t len, uint8_t* out32);
+int sa_sha512(const uint8_t* data, size_t len, uint8_t* out64);
+int sa_sha3_256(const uint8_t* data, size_t len, uint8_t* out32);
+int sa_sha3_512(const uint8_t* data, size_t len, uint8_t* out64);
+int sa_ripemd160(const uint8_t* data, size_t len, uint8_t* out20);
+
+int sa_rsa_keygen_der(uint32_t bits, uint8_t* out_priv_der, size_t* priv_len, uint8_t* out_pub_der, size_t* pub_len);
+int sa_rsa_sign(const uint8_t* priv_der, size_t priv_len, const uint8_t* msg, size_t msg_len, uint8_t* out_sig, size_t* sig_len);
+int sa_rsa_verify(const uint8_t* pub_der, size_t pub_len, const uint8_t* msg, size_t msg_len, const uint8_t* sig, size_t sig_len);
+
 }  // extern "C"
