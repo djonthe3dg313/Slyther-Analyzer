@@ -445,3 +445,40 @@ def test_bridge_and_wrapper_scanner_rules(tmp_path) -> None:
     assert {"SLYTHER-EVM-005", "SLYTHER-EVM-006"} <= rule_ids
 
 
+def test_stellar_strkey_pqc_and_soroban_rules(tmp_path) -> None:
+    from slyther_analyzer.scanner import scan_path
+
+    assert sc.is_valid_stellar_address("GABT7EMPGNCQSZM22DIYC4FNKHUVJTXITUF6Y5HNIWPU4GA7BHT4GC5G") is True
+    assert sc.is_valid_stellar_address("GABT7EMPGNCQSZM22DIYC4FNKHUVJTXITUF6Y5HNIWPU4GA7BHT4GC5X") is False
+
+    st = sc.instantiate_component("stellar-pqc")
+    acct_id, ed_signer = st.generate_account()
+    assert sc.is_valid_stellar_address(acct_id) is True
+
+    mldsa_pk, mldsa_sk = sc.MLDSA87.keypair()
+    slh_pk, slh_sk = sc.SLHDSA.keypair()
+    ek, dk = sc.MLKEM1024.keypair()
+
+    env = st.sign_hybrid(
+        ed_signer=ed_signer,
+        payload=b"soroban-bridge-mint-100",
+        mldsa87_sk=mldsa_sk,
+        slhdsa_sk=slh_sk,
+    )
+    assert st.verify_hybrid(env, mldsa87_pk=mldsa_pk, slhdsa_pk=slh_pk) is True
+
+    memo_blob = st.encrypt_memo(ek, b"stellar-pqc-memo")
+    assert st.decrypt_memo(dk, memo_blob) == b"stellar-pqc-memo"
+
+    rs = tmp_path / "SorobanBridge.rs"
+    rs.write_text(
+        "pub fn bridge_mint(env: Env, pk: BytesN<32>, sig: BytesN<64>, msg: Bytes) {\n"
+        "    let val: u128 = env.storage().persistent().get(&0).unwrap();\n"
+        "    env.storage().persistent().set(&0, &(val + 1));\n"
+        "    env.crypto().ed25519_verify(&pk, &msg, &sig);\n"
+        "}\n"
+    )
+    rs_rules = {f.rule_id for f in scan_path(rs)}
+    assert {"SLYTHER-STELLAR-001", "SLYTHER-STELLAR-002", "SLYTHER-STELLAR-003"} <= rs_rules
+
+

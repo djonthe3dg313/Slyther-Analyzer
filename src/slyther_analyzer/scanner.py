@@ -103,6 +103,42 @@ RULES = (
         "ecosystem": ("sol",),
     },
     {
+        "id": "SLYTHER-STELLAR-001",
+        "title": "Soroban contract unwrap() may panic transaction execution",
+        "pattern": r"\benv\s*\.\s*(?:storage|deployer|events)\s*\(\)\s*[^;\n]*\.\s*unwrap\s*\(",
+        "description": (
+            "Calling unwrap() on Soroban storage, deployer, or event calls panics on missing "
+            "entries; return a typed contract error or unwrap_or_default() instead."
+        ),
+        "level": "warning",
+        "confidence": "medium",
+        "ecosystem": ("rs",),
+    },
+    {
+        "id": "SLYTHER-STELLAR-002",
+        "title": "Soroban storage write requires TTL extension review",
+        "pattern": r"\benv\s*\.\s*storage\s*\(\)\s*\.\s*(?:persistent|temporary|instance)\s*\(\)\s*\.\s*set\s*\(",
+        "description": (
+            "Soroban ledger entries expire unless extend_ttl() is called alongside state writes; "
+            "verify TTL management for user balances and bridge commitments."
+        ),
+        "level": "note",
+        "confidence": "low",
+        "ecosystem": ("rs",),
+    },
+    {
+        "id": "SLYTHER-STELLAR-003",
+        "title": "Soroban ed25519_verify requires network and contract domain separation",
+        "pattern": r"\benv\s*\.\s*crypto\s*\(\)\s*\.\s*ed25519_verify\s*\(",
+        "description": (
+            "Include env.current_contract_address(), network passphrase hash, and a replay nonce "
+            "in payloads verified by ed25519_verify()."
+        ),
+        "level": "note",
+        "confidence": "low",
+        "ecosystem": ("rs",),
+    },
+    {
         "id": "SLYTHER-COSMOS-001",
         "title": "Unchecked bech32 address conversion",
         "pattern": (

@@ -1,6 +1,6 @@
 """Benchmark-driven cryptographic library for slyther-analyzer."""
 
-from slyther_crypto import algo_engines, hashes, pqc_engines, registry, stateful_sigs, token_wrap
+from slyther_crypto import algo_engines, hashes, pqc_engines, registry, stateful_sigs, stellar, token_wrap
 from slyther_crypto._native import backend_name
 from slyther_crypto.aead import decrypt, encrypt, generate_key
 from slyther_crypto.benchmarks import (
@@ -29,6 +29,11 @@ from slyther_crypto.registry import (
     list_components,
 )
 from slyther_crypto.signing import Ed25519Signer, Secp256k1Signer
+from slyther_crypto.stellar import (
+    StellarPQCSigner,
+    is_valid_soroban_contract_id,
+    is_valid_stellar_address,
+)
 from slyther_crypto.token_wrap import (
     TokenWrapEnvelope,
     decrypt_token_wrap_note,

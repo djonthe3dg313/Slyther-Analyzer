@@ -18,6 +18,7 @@ from slyther_crypto.pqc_engines import (
 )
 from slyther_crypto.qkd import QKDBB84Engine
 from slyther_crypto.stateful_sigs import LMSHSSEngine, XMSSEngine
+from slyther_crypto.stellar import StellarPQCSigner
 
 ComponentCategory = Literal["pqc", "hash", "stateful_sig", "algo_kernel"]
 
@@ -233,6 +234,14 @@ def _build_registry() -> dict[str, ComponentSpec]:
             backend="native_rust_fips203_204_205",
             description="Pi Network / Stellar-to-EVM PQPI post-quantum bridge attestor",
             factory=PiPQCBridgeAttestor,
+        ),
+        ComponentSpec(
+            name="stellar-pqc",
+            category="pqc",
+            maturity=get_maturity_tier("token-wrap"),
+            backend="native_ed25519_rust_fips203_204_205",
+            description="Stellar & Soroban StrKey + Ed25519 + ML-DSA-87/SLH-DSA hybrid signer",
+            factory=StellarPQCSigner,
         ),
     ]
     return {s.name: s for s in specs}
