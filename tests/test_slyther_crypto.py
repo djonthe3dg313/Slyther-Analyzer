@@ -569,3 +569,84 @@ def test_new_hash_and_signature_native_libraries() -> None:
     assert rsa.verify(rpub, b"rsa-pss-bad", rsig) is False
 
 
+def test_airgapped_verifier_and_concurrent_wal(tmp_path) -> None:
+    import concurrent.futures
+    import secrets
+    from slyther_crypto.airgapped_verifier import AirGappedChallengeVerifier, derive_hardened_chip_key
+
+    # Hardened chip KDF requires secret salt (no raw SHA256(uuid))
+    with pytest.raises(ValueError):
+        derive_hardened_chip_key("ab15f2ae-6a39-46a2-9dcd-094dcc51dc62", b"short")
+    k1 = derive_hardened_chip_key("ab15f2ae-6a39-46a2-9dcd-094dcc51dc62", b"A" * 32)
+    k2 = derive_hardened_chip_key("ab15f2ae-6a39-46a2-9dcd-094dcc51dc62", b"B" * 32)
+    assert k1["derived_address"].startswith("1")
+    assert k1["derived_address"] != k2["derived_address"]
+
+    verifier = sc.instantiate_component("airgapped-verifier", db_path=":memory:")
+    keys = AirGappedChallengeVerifier.generate_pqc_keypairs()
+    mldsa_pk, mldsa_sk = keys["mldsa87"]
+    slh_pk, slh_sk = keys["slhdsa"]
+
+    btc_addr = AirGappedChallengeVerifier._pubkey_to_bitcoin_address(secrets.token_bytes(33))
+    assert btc_addr.startswith("1")
+
+    ch = verifier.generate_challenge("ART-CASSIUS-9012")
+    parts = ch["challenge_string"].split(":")
+    assert parts[0] == "QREZ-CHALLENGE" and len(parts[3]) == 16
+
+    sig = verifier.sign_challenge_pqc(ch["challenge_string"], mldsa87_sk=mldsa_sk, slhdsa_sk=slh_sk)
+    assert (
+        verifier.verify_and_commit_pqc(
+            artifact_id="ART-CASSIUS-9012",
+            public_address=btc_addr,
+            challenge_msg=ch["challenge_string"],
+            pqc_sig=sig,
+            mldsa87_pk=mldsa_pk,
+            slhdsa_pk=slh_pk,
+        )
+        is True
+    )
+
+    # Tampered signature must fail AND still log verified=0 to WAL
+    bad_sig = dict(sig)
+    bad_sig["mldsa87_sig"] = bytes([sig["mldsa87_sig"][0] ^ 0xFF]) + sig["mldsa87_sig"][1:]
+    assert (
+        verifier.verify_and_commit_pqc(
+            artifact_id="ART-CASSIUS-9012",
+            public_address=btc_addr,
+            challenge_msg=ch["challenge_string"],
+            pqc_sig=bad_sig,
+            mldsa87_pk=mldsa_pk,
+            slhdsa_pk=slh_pk,
+        )
+        is False
+    )
+    proofs = verifier.fetch_proofs()
+    assert [p[2] for p in proofs] == [1, 0]
+
+    # 16-worker concurrent SQLite WAL throughput test
+    wal_db = str(tmp_path / "concurrent_wal.db")
+    AirGappedChallengeVerifier(db_path=wal_db)
+
+    def worker(wid: int) -> int:
+        v = AirGappedChallengeVerifier(db_path=wal_db)
+        ok = 0
+        for i in range(5):
+            c = v.generate_challenge(f"ART-W{wid}-{i}")
+            s = v.sign_challenge_pqc(c["challenge_string"], mldsa87_sk=mldsa_sk, slhdsa_sk=slh_sk)
+            if v.verify_and_commit_pqc(
+                artifact_id=f"ART-W{wid}-{i}",
+                public_address=btc_addr,
+                challenge_msg=c["challenge_string"],
+                pqc_sig=s,
+                mldsa87_pk=mldsa_pk,
+                slhdsa_pk=slh_pk,
+            ):
+                ok += 1
+        return ok
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
+        total_ok = sum(ex.map(worker, range(16)))
+    assert total_ok == 80
+
+

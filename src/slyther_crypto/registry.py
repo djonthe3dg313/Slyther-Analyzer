@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Callable, Literal
 
+from slyther_crypto.airgapped_verifier import AirGappedChallengeVerifier
 from slyther_crypto.algo_engines import UnitNormKernelEngine
 from slyther_crypto.chains import CHAIN_SPECS, ChainPQCEngine
 from slyther_crypto.hashes import (
@@ -277,6 +278,7 @@ def _build_registry() -> dict[str, ComponentSpec]:
         ComponentSpec(name="rsa", category="pqc", maturity=get_maturity_tier("rsa"), backend="native_cpp23", description="RSA-PSS 2048+ signature library (OpenSSL 3.x)", factory=RSASignatureEngine),
         ComponentSpec(name="ecdsa", category="pqc", maturity=get_maturity_tier("ecdsa"), backend="production_native", description="ECDSA secp256k1 signer", factory=Secp256k1Signer),
         ComponentSpec(name="eddsa", category="pqc", maturity=get_maturity_tier("eddsa"), backend="production_native", description="EdDSA Ed25519 signer", factory=Ed25519Signer),
+        ComponentSpec(name="airgapped-verifier", category="pqc", maturity=get_maturity_tier("token-wrap"), backend="native_rust_fips204_205_sqlite_wal", description="Hardened SQ-NET air-gapped challenge-response verifier (PQC + SQLite WAL)", factory=AirGappedChallengeVerifier),
     ]
     for ticker, cspec in CHAIN_SPECS.items():
         slug = ticker.lower().replace("_", "-")
