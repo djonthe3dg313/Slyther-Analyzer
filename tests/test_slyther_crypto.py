@@ -701,4 +701,65 @@ def test_autonomous_healer_safe_remediation(tmp_path):
     assert "FUTEX_WAIT_PRIVATE" not in cpp_file.read_text(encoding="utf-8")
 
 
+def test_mldsa65_session_multithreaded_oncelock():
+    import concurrent.futures
+    from slyther_crypto.pqc import MLDSA65Session
+
+    def sign_and_verify(idx: int) -> tuple[bytes, bool]:
+        pk = MLDSA65Session.export_pk()
+        msg = f"thread-{idx}".encode()
+        sig = MLDSA65Session.sign(msg)
+        return pk, MLDSA65Session.verify(pk, msg, sig)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+        results = list(ex.map(sign_and_verify, range(16)))
+    pks = {pk for pk, _ in results}
+    assert len(pks) == 1
+    assert all(ok for _, ok in results)
+
+
+def test_autonomous_healer_real_cpp23_compile_gate(tmp_path):
+    from slyther_analyzer.auto_healer import AutonomousHealer
+
+    cpp_file = tmp_path / "shm_gate.cpp"
+    out_bin = tmp_path / "shm_gate"
+    cpp_file.write_text(
+        "#include <linux/futex.h>\n"
+        "#include <cstdint>\n"
+        "int main() { volatile uint32_t op = FUTEX_WAIT_PRIVATE; return op == FUTEX_WAIT ? 0 : 0; }\n",
+        encoding="utf-8",
+    )
+    healer = AutonomousHealer(
+        target_dir=tmp_path,
+        build_cmd=["g++", "-std=c++23", "-Wall", "-Wextra", "-Werror", str(cpp_file), "-o", str(out_bin)],
+    )
+    report = healer.enforce_zero_error_state()
+    assert report.success is True
+    assert report.compile_returncode == 0
+    assert out_bin.exists()
+    assert str(cpp_file) in report.remediated_files
+
+
+def test_cli_heal_qlnn_and_components(capsys):
+    import json
+    from slyther_analyzer.cli import main
+
+    assert main(["components", "--category", "algo_kernel"]) == 0
+    comp_out = json.loads(capsys.readouterr().out)
+    names = {c["name"] for c in comp_out["components"]}
+    assert "qlnn-18d" in names
+    assert "kggcua-18d-star" in names
+
+    assert main(["qlnn", "--mode", "both"]) == 0
+    qlnn_out = json.loads(capsys.readouterr().out)
+    assert qlnn_out["v3_star"]["cascade_execution"]["gates_chained"] == 18
+    assert qlnn_out["v4_tensor"]["total_spatiotemporal_cells"] == 3888
+
+    assert main(["heal", "native/slyther_qlnn", "--build-cmd", "make", "-C", "native/slyther_qlnn"]) == 0
+    heal_out = json.loads(capsys.readouterr().out)
+    assert heal_out["success"] is True
+    assert heal_out["compile_returncode"] == 0
+
+
+
 

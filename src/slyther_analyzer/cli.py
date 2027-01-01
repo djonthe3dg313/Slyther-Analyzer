@@ -6,7 +6,9 @@ import json
 import sys
 from pathlib import Path
 
+from dataclasses import asdict
 from . import __version__
+from .auto_healer import AutonomousHealer
 from .logging import audit
 from .integrations import audit_integrations
 from .agent import (
@@ -128,6 +130,29 @@ def build_parser() -> argparse.ArgumentParser:
         help="skip test, fixture, benchmark, and testdata directories",
     )
     integrations.add_argument("--log-file", help="append structured audit records")
+
+    heal = subcommands.add_parser(
+        "heal",
+        help="run AutonomousHealer IPC remediation, static scan, and optional C++23 compile gate",
+    )
+    heal.add_argument("target", nargs="?", default="native/slyther_qlnn")
+    heal.add_argument(
+        "--build-cmd",
+        nargs=argparse.REMAINDER,
+        help="optional compiler command to gate on (e.g. --build-cmd make -C native/slyther_qlnn)",
+    )
+
+    qlnn = subcommands.add_parser(
+        "qlnn",
+        help="run 18D KGGCUA Holographic Star (v3) or 18Dx18Gx12T Tensor (v4) verification",
+    )
+    qlnn.add_argument("--mode", choices=("v3", "v4", "both"), default="both")
+
+    comps = subcommands.add_parser(
+        "components",
+        help="list registered slyther_crypto components and maturity tiers",
+    )
+    comps.add_argument("--category", help="filter by component category")
     return parser
 
 
@@ -315,4 +340,31 @@ def main(argv: list[str] | None = None) -> int:
             log_file=args.log_file,
         )
         return status
+    if args.command == "heal":
+        build_cmd = args.build_cmd if args.build_cmd else None
+        report = AutonomousHealer(target_dir=args.target, build_cmd=build_cmd).enforce_zero_error_state()
+        sys.stdout.write(json.dumps(asdict(report), indent=2) + "\n")
+        return 0 if report.success else 1
+    if args.command == "qlnn":
+        from slyther_crypto.qlnn_18d import Qlnn18x18x12Engine, run_kggcua_18d_simulation
+
+        payload: dict[str, object] = {}
+        if args.mode in ("v3", "both"):
+            payload["v3_star"] = run_kggcua_18d_simulation()
+        if args.mode in ("v4", "both"):
+            payload["v4_tensor"] = Qlnn18x18x12Engine().run_18x18x12_cascade()
+        sys.stdout.write(json.dumps(payload, indent=2) + "\n")
+        return 0
+    if args.command == "components":
+        from slyther_crypto.registry import list_components
+
+        items = [
+            asdict(spec)
+            for spec in list_components()
+            if not args.category or spec.category == args.category
+        ]
+        for item in items:
+            item.pop("factory", None)
+        sys.stdout.write(json.dumps({"count": len(items), "components": items}, indent=2) + "\n")
+        return 0
     return 0
