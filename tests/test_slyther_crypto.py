@@ -761,5 +761,42 @@ def test_cli_heal_qlnn_and_components(capsys):
     assert heal_out["compile_returncode"] == 0
 
 
+def test_live_dev_shm_producer_consumer_soak():
+    import os
+    import subprocess
+    from pathlib import Path
+
+    qlnn_dir = Path(__file__).resolve().parents[1] / "native" / "slyther_qlnn"
+    prod = qlnn_dir / "qlma_shm_producer"
+    cons = qlnn_dir / "qlma_shm_consumer"
+    assert prod.exists() and cons.exists()
+
+    shm_name = f"/qlnn_pytest_{os.getpid()}"
+    shm_path = Path("/dev/shm") / shm_name.lstrip("/")
+    try:
+        p = subprocess.Popen(
+            [str(prod), "--frames", "50000", "--shm-name", shm_name],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        c = subprocess.run(
+            [str(cons), "--max-frames", "50000", "--shm-name", shm_name],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        p_out, p_err = p.communicate(timeout=15)
+        assert c.returncode == 0, c.stderr
+        assert p.returncode == 0, p_err
+        assert "Drained 50000 frames" in c.stdout
+        assert "seq_errors=0" in c.stdout
+        assert "Streamed 50000 18D frames" in p_out
+    finally:
+        if shm_path.exists():
+            shm_path.unlink()
+
+
+
 
 
