@@ -482,3 +482,44 @@ def test_stellar_strkey_pqc_and_soroban_rules(tmp_path) -> None:
     assert {"SLYTHER-STELLAR-001", "SLYTHER-STELLAR-002", "SLYTHER-STELLAR-003"} <= rs_rules
 
 
+def test_all_chain_pqc_libraries_and_multiplatform_scanner(tmp_path) -> None:
+    from slyther_analyzer.scanner import scan_path
+
+    keys = sc.ChainPQCEngine.generate_keys()
+    for ticker in sc.CHAIN_SPECS:
+        slug = f"chain-{ticker.lower().replace('_', '-')}"
+        eng = sc.instantiate_component(slug)
+        env = eng.sign_tx_payload(
+            address=f"addr_{ticker}",
+            payload=b"multi-chain-pqc-tx",
+            mldsa87_sk=keys["mldsa87"][1],
+            slhdsa_sk=keys["slhdsa"][1],
+        )
+        assert eng.verify_tx_payload(env, mldsa87_pk=keys["mldsa87"][0], slhdsa_pk=keys["slhdsa"][0]) is True
+        blob = eng.encrypt_wallet_backup(mlkem1024_ek=keys["mlkem1024"][0], secret_payload=b"seed-backup")
+        assert eng.decrypt_wallet_backup(mlkem1024_dk=keys["mlkem1024"][1], encrypted_blob=blob) == b"seed-backup"
+
+    # Cross-chain domain isolation: BTC envelope must fail ETH verification
+    btc = sc.instantiate_component("chain-btc")
+    eth = sc.instantiate_component("chain-eth")
+    btc_env = btc.sign_tx_payload(
+        address="bc1qtest", payload=b"utxo", mldsa87_sk=keys["mldsa87"][1], slhdsa_sk=keys["slhdsa"][1]
+    )
+    assert eth.verify_tx_payload(btc_env, mldsa87_pk=keys["mldsa87"][0], slhdsa_pk=keys["slhdsa"][0]) is False
+
+    # Multi-platform scanner checks
+    samples = {
+        "sol.rs": ("invoke_signed(&ix, &accs, &seeds);", "SLYTHER-SOLANA-001"),
+        "btc.cpp": ("int x = rand(); strcpy(buf, src);", "SLYTHER-UTXO-001"),
+        "vault.vy": ("raw_call(target, data, max_outsize=32)", "SLYTHER-VYPER-001"),
+        "coin.move": ("transfer::public_transfer(c, dst);", "SLYTHER-MOVE-001"),
+        "val.ak": ("expect MyDatum { a } = datum", "SLYTHER-CARDANO-001"),
+        "wallet.fc": ("send_raw_message(msg, 64);", "SLYTHER-TON-001"),
+        "acct.cairo": ("call_contract_syscall(addr, sel, calldata);", "SLYTHER-STARKNET-001"),
+    }
+    for fname, (code, expected_rule) in samples.items():
+        p = tmp_path / fname
+        p.write_text(code + "\n")
+        assert expected_rule in {f.rule_id for f in scan_path(p)}
+
+

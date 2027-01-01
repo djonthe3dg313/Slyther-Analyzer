@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Literal
 
 from slyther_crypto.algo_engines import UnitNormKernelEngine
+from slyther_crypto.chains import CHAIN_SPECS, ChainPQCEngine
 from slyther_crypto.hashes import AsconEngine, KangarooTwelveEngine, RescuePrimeEngine
 from slyther_crypto.maturity import MaturityTier, get_maturity_tier
 from slyther_crypto.pqc import MLDSA87, MLKEM1024, SLHDSA
@@ -244,6 +245,18 @@ def _build_registry() -> dict[str, ComponentSpec]:
             factory=StellarPQCSigner,
         ),
     ]
+    for ticker, cspec in CHAIN_SPECS.items():
+        slug = ticker.lower().replace("_", "-")
+        specs.append(
+            ComponentSpec(
+                name=f"chain-{slug}",
+                category="pqc",
+                maturity=get_maturity_tier("token-wrap"),
+                backend="native_rust_fips203_204_205_cpp23",
+                description=f"{cspec.name} ({cspec.family}) PQC signer & ML-KEM-1024 backup library",
+                factory=lambda t=ticker: ChainPQCEngine(t),
+            )
+        )
     return {s.name: s for s in specs}
 
 

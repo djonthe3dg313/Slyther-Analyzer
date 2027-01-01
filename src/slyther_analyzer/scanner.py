@@ -139,6 +139,99 @@ RULES = (
         "ecosystem": ("rs",),
     },
     {
+        "id": "SLYTHER-SOLANA-001",
+        "title": "Solana CPI invoke/invoke_signed requires program ID verification",
+        "pattern": r"\binvoke(?:_signed)?\s*\(",
+        "description": (
+            "Verify that the target program account passed to invoke or invoke_signed "
+            "matches the expected canonical program ID to prevent arbitrary CPI spoofing."
+        ),
+        "level": "note",
+        "confidence": "low",
+        "ecosystem": ("rs",),
+    },
+    {
+        "id": "SLYTHER-UTXO-001",
+        "title": "Non-cryptographic PRNG in C/C++ wallet or node code",
+        "pattern": r"\b(?:rand|srand)\s*\(",
+        "description": (
+            "rand()/srand() are predictable; use OpenSSL RAND_bytes or hardware CSPRNG "
+            "for Bitcoin, Litecoin, Dogecoin, and XRPL keys or nonces."
+        ),
+        "level": "warning",
+        "confidence": "medium",
+        "ecosystem": ("c", "cpp", "cc", "h", "hpp"),
+    },
+    {
+        "id": "SLYTHER-UTXO-002",
+        "title": "Unsafe C/C++ string/buffer function requires bounds review",
+        "pattern": r"\b(?:strcpy|strcat|sprintf|gets)\s*\(",
+        "description": (
+            "Unbounded C string functions can cause buffer overflows in node/wallet parsers; "
+            "use bounded alternatives (snprintf, memcpy with explicit bounds)."
+        ),
+        "level": "warning",
+        "confidence": "medium",
+        "ecosystem": ("c", "cpp", "cc", "h", "hpp"),
+    },
+    {
+        "id": "SLYTHER-VYPER-001",
+        "title": "Vyper raw_call requires reentrancy and return-data checks",
+        "pattern": r"\braw_call\s*\(",
+        "description": (
+            "Ensure @nonreentrant guards and explicit return-value validation around Vyper raw_call."
+        ),
+        "level": "note",
+        "confidence": "low",
+        "ecosystem": ("vy",),
+    },
+    {
+        "id": "SLYTHER-MOVE-001",
+        "title": "Move global storage mutation or public transfer requires capability check",
+        "pattern": r"\bborrow_global_mut\s*<|\btransfer::public_transfer\s*\(",
+        "description": (
+            "Verify signer/capability authorization before mutating global Move resources "
+            "or executing public_transfer on Aptos/Sui."
+        ),
+        "level": "note",
+        "confidence": "low",
+        "ecosystem": ("move",),
+    },
+    {
+        "id": "SLYTHER-CARDANO-001",
+        "title": "Cardano Aiken/Plutus datum cast requires script-context validation",
+        "pattern": r"\bexpect\s+\w+.*=\s*datum\b",
+        "description": (
+            "Validate datum structure, output address, and minting policy context in Cardano validators."
+        ),
+        "level": "note",
+        "confidence": "low",
+        "ecosystem": ("ak", "hs"),
+    },
+    {
+        "id": "SLYTHER-TON-001",
+        "title": "TON send_raw_message requires mode and bounce flag review",
+        "pattern": r"\bsend_raw_message\s*\(",
+        "description": (
+            "Verify TON message mode/flag bits (e.g., IGNORE_ERRORS, CARRY_REMAINING_GAS) "
+            "and bounce handling."
+        ),
+        "level": "note",
+        "confidence": "low",
+        "ecosystem": ("fc", "func", "tolk"),
+    },
+    {
+        "id": "SLYTHER-STARKNET-001",
+        "title": "Starknet external contract/library syscall requires caller validation",
+        "pattern": r"\b(?:call_contract_syscall|library_call_syscall)\s*\(",
+        "description": (
+            "Review target contract address/class hash and reentrancy assumptions for Starknet syscalls."
+        ),
+        "level": "note",
+        "confidence": "low",
+        "ecosystem": ("cairo",),
+    },
+    {
         "id": "SLYTHER-COSMOS-001",
         "title": "Unchecked bech32 address conversion",
         "pattern": (

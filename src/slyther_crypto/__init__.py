@@ -1,8 +1,9 @@
 """Benchmark-driven cryptographic library for slyther-analyzer."""
 
-from slyther_crypto import algo_engines, hashes, pqc_engines, registry, stateful_sigs, stellar, token_wrap
+from slyther_crypto import algo_engines, chains, hashes, pqc_engines, registry, stateful_sigs, stellar, token_wrap
 from slyther_crypto._native import backend_name
 from slyther_crypto.aead import decrypt, encrypt, generate_key
+from slyther_crypto.chains import CHAIN_SPECS, ChainPQCEngine
 from slyther_crypto.benchmarks import (
     BENCHMARK_SUMMARY,
     CryptoSuite,
