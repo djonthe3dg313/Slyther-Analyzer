@@ -650,3 +650,55 @@ def test_airgapped_verifier_and_concurrent_wal(tmp_path) -> None:
     assert total_ok == 80
 
 
+def test_mldsa65_session_oncelock_bridge():
+    from slyther_crypto.pqc import MLDSA65Session
+
+    pk = MLDSA65Session.export_pk()
+    assert len(pk) == 1952
+    msg = b"QLNN-KMUCT-18D-TELEMETRY-ATTESTATION"
+    sig = MLDSA65Session.sign(msg)
+    assert len(sig) == 3309
+    assert MLDSA65Session.verify(pk, msg, sig) is True
+    assert MLDSA65Session.verify(pk, msg + b"-tamper", sig) is False
+
+
+def test_qlnn_18d_and_kggcua_engines(tmp_path):
+    from slyther_crypto.qlnn_18d import Kggcua18DStarEngine, Qlnn18x18x12Engine
+    from slyther_crypto.registry import instantiate_component
+
+    star = Kggcua18DStarEngine()
+    pert = star.inject_18d_fluctuation(phase_noise_rad=0.03, amp_jitter=0.015)
+    star_res = star.execute_chained_adonis_cascade(pert)
+    assert star_res["gates_chained"] == 18
+    assert star_res["all_18_timing_thresholds_passed"] is True
+    assert star_res["within_machine_epsilon"] is True
+    assert star_res["meets_fidelity_floor"] is True
+
+    tensor = instantiate_component("qlnn-18d")
+    assert isinstance(tensor, Qlnn18x18x12Engine)
+    t_res = tensor.run_18x18x12_cascade()
+    assert t_res["tensor_shape"] == [18, 18, 12]
+    assert t_res["total_spatiotemporal_cells"] == 3888
+    assert t_res["all_18g_x_12t_deadlines_passed"] is True
+    assert t_res["within_machine_epsilon"] is True
+    assert t_res["meets_fidelity_floor"] is True
+
+
+def test_autonomous_healer_safe_remediation(tmp_path):
+    from slyther_analyzer.auto_healer import AutonomousHealer
+
+    cpp_file = tmp_path / "shm_test.cpp"
+    cpp_file.write_text(
+        "#include <linux/futex.h>\n"
+        "#include <sys/syscall.h>\n"
+        "int main() { return FUTEX_WAIT_PRIVATE == 0 ? 0 : 0; }\n",
+        encoding="utf-8",
+    )
+    healer = AutonomousHealer(target_dir=tmp_path)
+    report = healer.enforce_zero_error_state()
+    assert report.success is True
+    assert str(cpp_file) in report.remediated_files
+    assert "FUTEX_WAIT_PRIVATE" not in cpp_file.read_text(encoding="utf-8")
+
+
+

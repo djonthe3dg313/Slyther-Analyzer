@@ -279,6 +279,8 @@ def _build_registry() -> dict[str, ComponentSpec]:
         ComponentSpec(name="ecdsa", category="pqc", maturity=get_maturity_tier("ecdsa"), backend="production_native", description="ECDSA secp256k1 signer", factory=Secp256k1Signer),
         ComponentSpec(name="eddsa", category="pqc", maturity=get_maturity_tier("eddsa"), backend="production_native", description="EdDSA Ed25519 signer", factory=Ed25519Signer),
         ComponentSpec(name="airgapped-verifier", category="pqc", maturity=get_maturity_tier("token-wrap"), backend="native_rust_fips204_205_sqlite_wal", description="Hardened SQ-NET air-gapped challenge-response verifier (PQC + SQLite WAL)", factory=AirGappedChallengeVerifier),
+        ComponentSpec(name="qlnn-18d", category="algo_kernel", maturity=get_maturity_tier("algo-engines"), backend="native_numpy_cayley_18x18x12", description="18D x 18G x 12T Holographic Star KGGCUA & Adonis Tensor Engine (v4.0)", factory=lambda: __import__("slyther_crypto.qlnn_18d", fromlist=["Qlnn18x18x12Engine"]).Qlnn18x18x12Engine()),
+        ComponentSpec(name="kggcua-18d-star", category="algo_kernel", maturity=get_maturity_tier("algo-engines"), backend="native_numpy_cayley_18d", description="18-Dimensional, 18-Gate KGGCUA Holographic Star Adonis Engine (v3.0)", factory=lambda: __import__("slyther_crypto.qlnn_18d", fromlist=["Kggcua18DStarEngine"]).Kggcua18DStarEngine()),
     ]
     for ticker, cspec in CHAIN_SPECS.items():
         slug = ticker.lower().replace("_", "-")

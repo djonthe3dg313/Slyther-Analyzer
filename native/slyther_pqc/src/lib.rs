@@ -1,5 +1,6 @@
 use fips203::ml_kem_1024::{self, CT_LEN as KEM_CT_LEN, DK_LEN as KEM_DK_LEN, EK_LEN as KEM_EK_LEN};
 use fips203::traits::{Decaps as KemDecaps, Encaps as KemEncaps, KeyGen as KemKeyGen, SerDes as KemSerDes};
+use fips204::ml_dsa_65::{self, PK_LEN as MLDSA65_PK_LEN, SIG_LEN as MLDSA65_SIG_LEN};
 use fips204::ml_dsa_87::{self, PK_LEN as MLDSA_PK_LEN, SIG_LEN as MLDSA_SIG_LEN, SK_LEN as MLDSA_SK_LEN};
 use fips204::traits::{SerDes as Pqc204SerDes, Signer as Pqc204Signer, Verifier as Pqc204Verifier};
 use fips205::slh_dsa_shake_256f::{
@@ -8,6 +9,7 @@ use fips205::slh_dsa_shake_256f::{
 use fips205::traits::{SerDes as Pqc205SerDes, Signer as Pqc205Signer, Verifier as Pqc205Verifier};
 use rand_core::OsRng;
 use std::slice;
+use std::sync::OnceLock;
 
 #[no_mangle]
 pub extern "C" fn spqc_mldsa87_pk_len() -> usize {
@@ -300,4 +302,98 @@ pub extern "C" fn spqc_mlkem1024_decaps(
         std::ptr::copy_nonoverlapping(ss_bytes.as_ptr(), ss_out32, 32);
     }
     0
+}
+
+struct SessionMlDsa65 {
+    pk_bytes: [u8; MLDSA65_PK_LEN],
+    sk: ml_dsa_65::PrivateKey,
+}
+
+static SESSION_MLDSA65: OnceLock<SessionMlDsa65> = OnceLock::new();
+
+fn get_session_mldsa65() -> &'static SessionMlDsa65 {
+    SESSION_MLDSA65.get_or_init(|| {
+        let (pk, sk) = ml_dsa_65::try_keygen_with_rng(&mut OsRng).expect("ML-DSA-65 keygen");
+        SessionMlDsa65 {
+            pk_bytes: pk.into_bytes(),
+            sk,
+        }
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn sq_crypto_mldsa65_sig_len() -> usize {
+    MLDSA65_SIG_LEN
+}
+
+#[no_mangle]
+pub extern "C" fn sq_crypto_export_mldsa_pk(out_buffer: *mut u8, max_len: usize) -> isize {
+    if out_buffer.is_null() {
+        return -1;
+    }
+    let session = get_session_mldsa65();
+    if max_len < session.pk_bytes.len() {
+        return -2;
+    }
+    unsafe {
+        std::ptr::copy_nonoverlapping(session.pk_bytes.as_ptr(), out_buffer, session.pk_bytes.len());
+    }
+    session.pk_bytes.len() as isize
+}
+
+#[no_mangle]
+pub extern "C" fn sq_crypto_mldsa65_sign(
+    msg_ptr: *const u8,
+    msg_len: usize,
+    sig_out: *mut u8,
+) -> i32 {
+    if sig_out.is_null() || (msg_len > 0 && msg_ptr.is_null()) {
+        return -1;
+    }
+    let msg = if msg_len == 0 {
+        &[]
+    } else {
+        unsafe { slice::from_raw_parts(msg_ptr, msg_len) }
+    };
+    let session = get_session_mldsa65();
+    let Ok(sig) = session.sk.try_sign_with_rng(&mut OsRng, msg, b"") else {
+        return -1;
+    };
+    unsafe {
+        std::ptr::copy_nonoverlapping(sig.as_ptr(), sig_out, MLDSA65_SIG_LEN);
+    }
+    0
+}
+
+#[no_mangle]
+pub extern "C" fn sq_crypto_mldsa65_verify(
+    pk_ptr: *const u8,
+    msg_ptr: *const u8,
+    msg_len: usize,
+    sig_ptr: *const u8,
+    sig_len: usize,
+) -> i32 {
+    if pk_ptr.is_null() || sig_ptr.is_null() || (msg_len > 0 && msg_ptr.is_null()) {
+        return -1;
+    }
+    if sig_len != MLDSA65_SIG_LEN {
+        return 0;
+    }
+    let pk_slice = unsafe { slice::from_raw_parts(pk_ptr, MLDSA65_PK_LEN) };
+    let Ok(pk_arr): Result<[u8; MLDSA65_PK_LEN], _> = pk_slice.try_into() else {
+        return -1;
+    };
+    let Ok(pk) = ml_dsa_65::PublicKey::try_from_bytes(pk_arr) else {
+        return -1;
+    };
+    let sig_slice = unsafe { slice::from_raw_parts(sig_ptr, MLDSA65_SIG_LEN) };
+    let Ok(sig_arr): Result<[u8; MLDSA65_SIG_LEN], _> = sig_slice.try_into() else {
+        return 0;
+    };
+    let msg = if msg_len == 0 {
+        &[]
+    } else {
+        unsafe { slice::from_raw_parts(msg_ptr, msg_len) }
+    };
+    if pk.verify(msg, &sig_arr, b"") { 1 } else { 0 }
 }

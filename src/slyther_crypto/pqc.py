@@ -53,6 +53,24 @@ def _load_pqc_lib() -> ctypes.CDLL | None:
         getattr(lib, fn).argtypes = [u8_ptr, u8_ptr, u8_ptr]
         getattr(lib, fn).restype = ctypes.c_int
 
+    lib.sq_crypto_mldsa65_sig_len.argtypes = []
+    lib.sq_crypto_mldsa65_sig_len.restype = ctypes.c_size_t
+
+    lib.sq_crypto_export_mldsa_pk.argtypes = [u8_ptr, ctypes.c_size_t]
+    lib.sq_crypto_export_mldsa_pk.restype = ctypes.c_ssize_t
+
+    lib.sq_crypto_mldsa65_sign.argtypes = [u8_ptr, ctypes.c_size_t, u8_ptr]
+    lib.sq_crypto_mldsa65_sign.restype = ctypes.c_int
+
+    lib.sq_crypto_mldsa65_verify.argtypes = [
+        u8_ptr,
+        u8_ptr,
+        ctypes.c_size_t,
+        u8_ptr,
+        ctypes.c_size_t,
+    ]
+    lib.sq_crypto_mldsa65_verify.restype = ctypes.c_int
+
     return lib
 
 
@@ -288,3 +306,39 @@ def verify_dual_signature_commitment(
     c.update(mldsa87_sig)
     c.update(slhdsa_sig)
     return hmac.compare_digest(c.digest(), commitment64)
+
+
+class MLDSA65Session:
+    """Thread-safe OnceLock-backed FIPS 204 ML-DSA-65 session signer via Rust FFI."""
+
+    @staticmethod
+    def export_pk() -> bytes:
+        if PQC_LIB is None:
+            raise RuntimeError("libslyther_pqc.so not built; run cargo build --release in native/slyther_pqc")
+        buf = (ctypes.c_uint8 * 1952)()
+        written = PQC_LIB.sq_crypto_export_mldsa_pk(buf, len(buf))
+        if written < 0:
+            raise RuntimeError(f"sq_crypto_export_mldsa_pk failed with code {written}")
+        return bytes(buf[:written])
+
+    @staticmethod
+    def sign(message: bytes) -> bytes:
+        if PQC_LIB is None:
+            raise RuntimeError("libslyther_pqc.so not built")
+        sig_len = PQC_LIB.sq_crypto_mldsa65_sig_len()
+        _m, m_ptr = as_u8_ptr(message)
+        sig_buf = (ctypes.c_uint8 * sig_len)()
+        rc = PQC_LIB.sq_crypto_mldsa65_sign(m_ptr, len(message), sig_buf)
+        if rc != 0:
+            raise RuntimeError(f"sq_crypto_mldsa65_sign failed with code {rc}")
+        return bytes(sig_buf)
+
+    @staticmethod
+    def verify(pk: bytes, message: bytes, signature: bytes) -> bool:
+        if PQC_LIB is None:
+            raise RuntimeError("libslyther_pqc.so not built")
+        _pk, pk_ptr = as_u8_ptr(pk)
+        _m, m_ptr = as_u8_ptr(message)
+        _s, s_ptr = as_u8_ptr(signature)
+        return PQC_LIB.sq_crypto_mldsa65_verify(pk_ptr, m_ptr, len(message), s_ptr, len(signature)) == 1
+
