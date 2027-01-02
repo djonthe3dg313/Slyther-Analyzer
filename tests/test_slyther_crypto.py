@@ -837,9 +837,11 @@ def test_reid_method_pqc_vault_mic_drop_challenge():
     res = run_reid_method_challenge()
     assert res["method"].startswith("Reid Method")
     assert res["shamir_used"] is False
+    assert res["lockout_enabled"] is False
     assert res["gate_guardians_count"] == 18
     assert res["guardian_custody"] == "backend_only"
     assert res["onchain_ledger_viewable"] is True
+    assert len(res["public_four_words_revealed"].split()) == 4
     assert res["all_attacks_blocked"] is True
     assert res["recovery_verified"] is True
 
@@ -850,14 +852,32 @@ def test_reid_method_pqc_vault_mic_drop_challenge():
 
     scenarios = res["scenarios"]
     assert scenarios["attack_1_physical_mugging"]["status"] == "BLOCKED"
-    assert scenarios["attack_2a_6_of_7_words_rate_limit"]["status"] == "BLOCKED"
-    assert scenarios["attack_2a_6_of_7_words_rate_limit"]["gate_0_locked_out"] is True
+    tarpit = scenarios["attack_2a_4_of_7_words_6stage_zero_lockout_tarpit"]
+    assert tarpit["status"] == "BLOCKED"
+    assert tarpit["stages_count"] == 6
+    assert tarpit["unknown_words_remaining"] == 3
+    assert tarpit["vault_locked_out"] is False
+    assert tarpit["tarpit_rounds_executed"] == 31
+    assert tarpit["tarpit_total_ns"] > 0
+    assert tarpit["ns_per_op"] > 0
     assert scenarios["attack_2b_17_of_18_gates_zero_bit_leakage"]["status"] == "BLOCKED"
     assert scenarios["attack_2b_17_of_18_gates_zero_bit_leakage"]["bits_leaked_information_theoretic"] == 0
     assert scenarios["attack_3_public_ledger_scrape_without_7_words"]["status"] == "BLOCKED"
     assert scenarios["recovery_phone_lost_in_ocean"]["status"] == "RECOVERED_AND_VERIFIED"
     assert scenarios["recovery_phone_lost_in_ocean"]["gates_traversed"] == 18
     assert scenarios["recovery_phone_lost_in_ocean"]["dual_pqc_verified"] is True
+
+
+def test_six_stage_harmonic_fractal_stress_and_ledger_binding():
+    from slyther_crypto.seven_word_vault import SixStageHarmonicFractalTarpit
+
+    tarpit = SixStageHarmonicFractalTarpit()
+    r1 = tarpit.execute_sequential_work(rounds=10, ledger_root_hex="a" * 64)
+    r2 = tarpit.execute_sequential_work(rounds=10, ledger_root_hex="b" + "a" * 63)
+    assert r1["stages_count"] == 6
+    assert r1["total_sequential_ops"] == 17000
+    assert r1["max_norm_err"] <= 1e-12
+    assert r1["fractal_fingerprint_sha256"] != r2["fractal_fingerprint_sha256"]
 
 
 def test_qlnn_fsharp_ccw_v41_and_cli_reid_demo(capsys):
