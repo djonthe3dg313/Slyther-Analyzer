@@ -4,16 +4,16 @@
 
 - **Multi-Chain Static Security & CI/CD:** Scans EVM/Solidity, Vyper, Stellar/Soroban, Solana/Anchor, Bitcoin/UTXO, Move, Cardano, TON, Starknet/Cairo, and Cosmos/CosmWasm; emits SARIF v2.1.0 for GitHub Code Scanning and audits **77** isolated reference integrations.
 - **Native Rust Post-Quantum Cryptography (`libslyther_pqc.so`):** Live **ML-KEM-1024** (FIPS 203), **ML-DSA-87** & thread-safe `OnceLock` **ML-DSA-65** (FIPS 204), and **SLH-DSA** (FIPS 205), plus **58** registered cryptographic components (including **The Reid Method** 7-word mandatory-brain-key PQC threshold vault, BLAKE3, Keccak-256, BLS12-381, FALCON, Classic McEliece, Poseidon, 12-chain PQC signers, and SQLite WAL air-gapped verification).
-- **The Reid Method (`reid-demo`):** Mandatory `2-of-2` (`s_brain` `3-of-5` confidential MPC XOR `s_quorum` `2-of-3` remote non-physical guardians) using exact `GF(256)` Shamir secret sharing, blinded `scrypt` + HKDF auth with 3-attempt lockout, live Rust FIPS 203/204/205 keys, and SHA-256 Merkle-chained SQLite WAL auditing.
+- **The Reid Method (`reid-demo`):** Pure 7-words-only anchor with **18G Cayley Unitary Gate Guardians** (`G00..G17` F♯₄ CCW gates, zero Shamir, zero local device shares), blinded `scrypt` + HKDF auth with 3-attempt lockout, live Rust FIPS 203/204/205 keys, and SHA-256 Merkle-chained SQLite WAL auditing.
 - **Zero-Copy C++23 IPC & Self-Healing Gate:** Lock-free `alignas(64)` SPSC ring buffer + cross-process `MAP_SHARED` `/dev/shm` `FUTEX_WAIT`/`FUTEX_WAKE` pipeline and `AutonomousHealer` (`-std=c++23 -O3 -Wall -Wextra -Werror`).
 
 ## Verified Benchmarks & Status
 
 | Metric | Measured Result | Notes |
 |---|---|---|
-| Test Suite (`pytest`) | **99 passed, 1 skipped** | Includes Reid Method, Shamir `GF(256)`, `OnceLock` & live `/dev/shm` soak |
+| Test Suite (`pytest`) | **98 passed, 1 skipped** | Includes Reid Method 18G gate guardians, `OnceLock` & live `/dev/shm` soak |
 | Static Self-Scan (`src/`) | **0 findings** (`exit_code: 0`) | Verified across `src/` and all **77** `integrations/` |
-| The Reid Method (`reid-demo`) | **4/4 attacks `BLOCKED`**, recovery `VERIFIED` | `0` bits leaked on mugging, 6-of-7 lockout, 7-word share leak, or guardian collusion *(nodes simulated in-process; crypto live)* |
+| The Reid Method (`reid-demo`) | **4/4 attacks `BLOCKED`**, recovery `VERIFIED` | `0` bits leaked on mugging, 6-of-7 lockout, 17-of-18 gates, or on-chain dump *(gate nodes simulated in-process; crypto live)* |
 | C++23 SPSC Ring Buffer | **13.32 Mops/sec**, **36.96 ns p99** | 500,000 iterations @ 2.300 GHz TSC (`< 2,500 ns` budget) |
 | Live `/dev/shm` Soak | **29.60 Mframes/sec**, **0 seq errors** | 250,000 18D frames across two OS processes (`seq_cst` futex) |
 | 18D KGGCUA / `v4.1` F#₄ CCW | **Fidelity 1.0**, **unitarity ≤ 4.44e-16** | Exact sub-tick Cayley (`2.22e-15` comp err), blind `atan2` phase est. & 100 MHz cycle-budget simulation |

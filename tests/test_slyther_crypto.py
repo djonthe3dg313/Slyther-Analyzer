@@ -797,26 +797,6 @@ def test_live_dev_shm_producer_consumer_soak():
             shm_path.unlink()
 
 
-def test_shamir_gf256_exact_threshold_and_subsets():
-    import itertools
-    import os
-    from slyther_crypto.seven_word_vault import shamir_reconstruct, shamir_split
-
-    secret = os.urandom(32)
-    shares_3_5 = shamir_split(secret, threshold=3, num_shares=5)
-    assert len(shares_3_5) == 5
-    for subset in itertools.combinations(shares_3_5, 3):
-        assert shamir_reconstruct(list(subset)) == secret
-    for subset in itertools.combinations(shares_3_5, 2):
-        assert shamir_reconstruct(list(subset)) != secret
-
-    shares_2_3 = shamir_split(secret, threshold=2, num_shares=3)
-    assert len(shares_2_3) == 3
-    for subset in itertools.combinations(shares_2_3, 2):
-        assert shamir_reconstruct(list(subset)) == secret
-    assert shamir_reconstruct([shares_2_3[0]]) != secret
-
-
 def test_immutable_wal_vault_merkle_and_tamper(tmp_path):
     import sqlite3
     from slyther_crypto.pqc import MLDSA87, SLHDSA
@@ -856,17 +836,20 @@ def test_reid_method_pqc_vault_mic_drop_challenge():
 
     res = run_reid_method_challenge()
     assert res["method"].startswith("Reid Method")
+    assert res["shamir_used"] is False
+    assert res["gate_guardians_count"] == 18
     assert res["all_attacks_blocked"] is True
     assert res["recovery_verified"] is True
 
     scenarios = res["scenarios"]
     assert scenarios["attack_1_physical_mugging"]["status"] == "BLOCKED"
     assert scenarios["attack_2a_6_of_7_words_rate_limit"]["status"] == "BLOCKED"
-    assert scenarios["attack_2a_6_of_7_words_rate_limit"]["locked_out"] is True
-    assert scenarios["attack_2b_all_7_words_zero_bit_leakage"]["status"] == "BLOCKED"
-    assert scenarios["attack_2b_all_7_words_zero_bit_leakage"]["bits_leaked_information_theoretic"] == 0
-    assert scenarios["attack_3_guardian_collusion_without_7_words"]["status"] == "BLOCKED"
+    assert scenarios["attack_2a_6_of_7_words_rate_limit"]["gate_0_locked_out"] is True
+    assert scenarios["attack_2b_17_of_18_gates_zero_bit_leakage"]["status"] == "BLOCKED"
+    assert scenarios["attack_2b_17_of_18_gates_zero_bit_leakage"]["bits_leaked_information_theoretic"] == 0
+    assert scenarios["attack_3_onchain_dump_without_7_words"]["status"] == "BLOCKED"
     assert scenarios["recovery_phone_lost_in_ocean"]["status"] == "RECOVERED_AND_VERIFIED"
+    assert scenarios["recovery_phone_lost_in_ocean"]["gates_traversed"] == 18
     assert scenarios["recovery_phone_lost_in_ocean"]["dual_pqc_verified"] is True
 
 

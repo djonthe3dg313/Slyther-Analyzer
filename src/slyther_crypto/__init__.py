@@ -41,8 +41,6 @@ from slyther_crypto.seven_word_vault import (
     SevenWordPQCVault,
     run_mic_drop_challenge,
     run_reid_method_challenge,
-    shamir_reconstruct,
-    shamir_split,
 )
 from slyther_crypto.token_wrap import (
     TokenWrapEnvelope,
@@ -93,8 +91,6 @@ __all__ = [
     "registry",
     "run_mic_drop_challenge",
     "run_reid_method_challenge",
-    "shamir_reconstruct",
-    "shamir_split",
     "stateful_sigs",
     "token_wrap",
     "verify_dual_signature_commitment",
