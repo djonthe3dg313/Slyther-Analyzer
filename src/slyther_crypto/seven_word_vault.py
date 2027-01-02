@@ -312,12 +312,12 @@ G_SHARP_5_HZ = 830.6093951598903  # G#5
 C_SHARP_5_HZ = 554.3652619537442  # C#5
 
 HARMONIC_SCALE_6_STAGES: tuple[tuple[str, float, str, int, int, int], ...] = (
-    ("Stage-0 Bb4", B_FLAT_4_HZ, "CW", 31, 8, 20),
-    ("Stage-1 D5", D_5_HZ, "CCW", 18, 13, 12),
-    ("Stage-2 F5", F_5_HZ, "CW", 18, 13, 12),
-    ("Stage-3 G#5", G_SHARP_5_HZ, "CCW", 18, 13, 12),
-    ("Stage-4 F#4", F_SHARP_4_HZ, "CCW", 18, 13, 12),
-    ("Stage-5 C#5", C_SHARP_5_HZ, "CW", 18, 13, 12),
+    ("Stage-0 Bb4 [Triquetra-A]", B_FLAT_4_HZ, "CW", 31, 8, 20),
+    ("Stage-1 D5  [Triquetra-B]", D_5_HZ, "CCW", 18, 13, 12),
+    ("Stage-2 F5  [Triquetra-A]", F_5_HZ, "CW", 18, 13, 12),
+    ("Stage-3 G#5 [Triquetra-B]", G_SHARP_5_HZ, "CCW", 18, 13, 12),
+    ("Stage-4 C#5 [Triquetra-A]", C_SHARP_5_HZ, "CW", 18, 13, 12),
+    ("Stage-5 F#4 [Triquetra-B]", F_SHARP_4_HZ, "CCW", 18, 13, 12),
 )
 
 
