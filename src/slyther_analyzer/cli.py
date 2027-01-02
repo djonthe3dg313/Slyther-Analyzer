@@ -144,9 +144,20 @@ def build_parser() -> argparse.ArgumentParser:
 
     qlnn = subcommands.add_parser(
         "qlnn",
-        help="run 18D KGGCUA Holographic Star (v3) or 18Dx18Gx12T Tensor (v4) verification",
+        help="run 18D KGGCUA Holographic Star (v3), 18Dx18Gx12T Tensor (v4), or F#4 CCW Adonis (v4.1) verification",
     )
-    qlnn.add_argument("--mode", choices=("v3", "v4", "both"), default="both")
+    qlnn.add_argument("--mode", choices=("v3", "v4", "v4.1", "both", "all"), default="both")
+
+    vault_demo = subcommands.add_parser(
+        "reid-demo",
+        aliases=["vault-demo"],
+        help="run the Reid Method 7-word post-quantum vault mic-drop red-team challenge",
+    )
+    vault_demo.add_argument(
+        "--phrase",
+        default="kagome harbor velvet prism summit lantern orbit",
+        help="7-word passphrase for the isolated red-team challenge",
+    )
 
     comps = subcommands.add_parser(
         "components",
@@ -346,15 +357,27 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write(json.dumps(asdict(report), indent=2) + "\n")
         return 0 if report.success else 1
     if args.command == "qlnn":
-        from slyther_crypto.qlnn_18d import Qlnn18x18x12Engine, run_kggcua_18d_simulation
+        from slyther_crypto.qlnn_18d import (
+            Qlnn18x18x12Engine,
+            QlnnFSharpCcwAdonisEngine,
+            run_kggcua_18d_simulation,
+        )
 
         payload: dict[str, object] = {}
-        if args.mode in ("v3", "both"):
+        if args.mode in ("v3", "both", "all"):
             payload["v3_star"] = run_kggcua_18d_simulation()
-        if args.mode in ("v4", "both"):
+        if args.mode in ("v4", "both", "all"):
             payload["v4_tensor"] = Qlnn18x18x12Engine().run_18x18x12_cascade()
+        if args.mode in ("v4.1", "all"):
+            payload["v4_1_fsharp_ccw"] = QlnnFSharpCcwAdonisEngine().execute_cascade()
         sys.stdout.write(json.dumps(payload, indent=2) + "\n")
         return 0
+    if args.command in ("reid-demo", "vault-demo"):
+        from slyther_crypto.seven_word_vault import run_reid_method_challenge
+
+        result = run_reid_method_challenge(args.phrase)
+        sys.stdout.write(json.dumps(result, indent=2) + "\n")
+        return 0 if (result["all_attacks_blocked"] and result["recovery_verified"]) else 1
     if args.command == "components":
         from slyther_crypto.registry import list_components
 

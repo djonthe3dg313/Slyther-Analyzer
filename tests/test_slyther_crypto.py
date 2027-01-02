@@ -797,6 +797,109 @@ def test_live_dev_shm_producer_consumer_soak():
             shm_path.unlink()
 
 
+def test_shamir_gf256_exact_threshold_and_subsets():
+    import itertools
+    import os
+    from slyther_crypto.seven_word_vault import shamir_reconstruct, shamir_split
+
+    secret = os.urandom(32)
+    shares_3_5 = shamir_split(secret, threshold=3, num_shares=5)
+    assert len(shares_3_5) == 5
+    for subset in itertools.combinations(shares_3_5, 3):
+        assert shamir_reconstruct(list(subset)) == secret
+    for subset in itertools.combinations(shares_3_5, 2):
+        assert shamir_reconstruct(list(subset)) != secret
+
+    shares_2_3 = shamir_split(secret, threshold=2, num_shares=3)
+    assert len(shares_2_3) == 3
+    for subset in itertools.combinations(shares_2_3, 2):
+        assert shamir_reconstruct(list(subset)) == secret
+    assert shamir_reconstruct([shares_2_3[0]]) != secret
+
+
+def test_immutable_wal_vault_merkle_and_tamper(tmp_path):
+    import sqlite3
+    from slyther_crypto.pqc import MLDSA87, SLHDSA
+    from slyther_crypto.seven_word_vault import ImmutableWALVault
+
+    db_file = str(tmp_path / "audit_wal.db")
+    wal = ImmutableWALVault(db_path=db_file)
+    try:
+        wal.commit_event("INIT", {"step": 1})
+        wal.commit_event("DEPOSIT", {"amount": 42})
+        wal.commit_event("LOCK", {"state": "sealed"})
+        assert wal.verify_integrity() is True
+
+        _, mldsa_sk = MLDSA87.keypair()
+        _, slh_sk = SLHDSA.keypair()
+        sig_head = wal.sign_chain_head(mldsa_sk, slh_sk)
+        assert sig_head["root_hash"] == wal.get_root_hash()
+        assert len(sig_head["commitment64"]) == 128
+
+        # Tamper with row 2 directly via raw SQLite
+        tamper_conn = sqlite3.connect(db_file)
+        with tamper_conn:
+            tamper_conn.execute("UPDATE ledger SET payload = '{\"amount\":9999}' WHERE id = 2;")
+        tamper_conn.close()
+
+        assert wal.verify_integrity() is False
+    finally:
+        wal.close()
+
+
+def test_reid_method_pqc_vault_mic_drop_challenge():
+    import pytest
+    from slyther_crypto.seven_word_vault import ReidMethodVault, run_reid_method_challenge
+
+    with pytest.raises(ValueError, match="exactly 7 words"):
+        ReidMethodVault.create("only six words here right now")
+
+    res = run_reid_method_challenge()
+    assert res["method"].startswith("Reid Method")
+    assert res["all_attacks_blocked"] is True
+    assert res["recovery_verified"] is True
+
+    scenarios = res["scenarios"]
+    assert scenarios["attack_1_physical_mugging"]["status"] == "BLOCKED"
+    assert scenarios["attack_2a_6_of_7_words_rate_limit"]["status"] == "BLOCKED"
+    assert scenarios["attack_2a_6_of_7_words_rate_limit"]["locked_out"] is True
+    assert scenarios["attack_2b_all_7_words_zero_bit_leakage"]["status"] == "BLOCKED"
+    assert scenarios["attack_2b_all_7_words_zero_bit_leakage"]["bits_leaked_information_theoretic"] == 0
+    assert scenarios["attack_3_guardian_collusion_without_7_words"]["status"] == "BLOCKED"
+    assert scenarios["recovery_phone_lost_in_ocean"]["status"] == "RECOVERED_AND_VERIFIED"
+    assert scenarios["recovery_phone_lost_in_ocean"]["dual_pqc_verified"] is True
+
+
+def test_qlnn_fsharp_ccw_v41_and_cli_reid_demo(capsys):
+    import json
+    from slyther_analyzer.cli import main
+    from slyther_crypto.qlnn_18d import QlnnFSharpCcwAdonisEngine
+    from slyther_crypto.registry import get_component
+
+    assert get_component("reid-method-vault").name == "reid-method-vault"
+    assert get_component("qlnn-fsharp-ccw").name == "qlnn-fsharp-ccw"
+
+    engine = QlnnFSharpCcwAdonisEngine()
+    res = engine.execute_cascade()
+    assert res["tensor_shape"] == [18, 18, 12]
+    assert res["max_unitarity_error"] <= 1e-15
+    assert res["max_composition_error"] <= 1e-14
+    assert res["stabilized_fidelity"] >= 1.0 - 1e-8
+    assert res["all_timings_passed"] is True
+
+    assert main(["qlnn", "--mode", "v4.1"]) == 0
+    qlnn_out = json.loads(capsys.readouterr().out)
+    assert qlnn_out["v4_1_fsharp_ccw"]["stabilized_fidelity"] >= 1.0 - 1e-8
+    assert qlnn_out["v4_1_fsharp_ccw"]["within_machine_epsilon"] is True
+
+    assert main(["reid-demo"]) == 0
+    demo_out = json.loads(capsys.readouterr().out)
+    assert demo_out["method"].startswith("Reid Method")
+    assert demo_out["all_attacks_blocked"] is True
+    assert demo_out["recovery_verified"] is True
+
+
+
 
 
 

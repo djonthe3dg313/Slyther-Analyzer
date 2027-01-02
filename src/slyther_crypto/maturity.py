@@ -21,6 +21,7 @@ MATURITY_TIERS: dict[str, MaturityTier] = {
     "dual-kem-combiner": "production_native",
     "dual-sig-transcript": "production_native",
     "token-wrap": "production_native",
+    "reid-method-vault": "production_native",
     # Compiled C++23 / OpenSSL 3.x native component libraries (libslyther_algos.so & libslyther_pqc_extra.so)
     "ascon": "native_library",
     "kangarootwelve": "native_library",
