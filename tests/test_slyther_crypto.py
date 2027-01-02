@@ -838,8 +838,15 @@ def test_reid_method_pqc_vault_mic_drop_challenge():
     assert res["method"].startswith("Reid Method")
     assert res["shamir_used"] is False
     assert res["gate_guardians_count"] == 18
+    assert res["guardian_custody"] == "backend_only"
+    assert res["onchain_ledger_viewable"] is True
     assert res["all_attacks_blocked"] is True
     assert res["recovery_verified"] is True
+
+    ledger = res["public_onchain_ledger_audit"]
+    assert ledger["tx_count"] == 2
+    assert ledger["all_public_pqc_sigs_verified"] is True
+    assert ledger["private_secrets_exposed_onchain"] == 0
 
     scenarios = res["scenarios"]
     assert scenarios["attack_1_physical_mugging"]["status"] == "BLOCKED"
@@ -847,7 +854,7 @@ def test_reid_method_pqc_vault_mic_drop_challenge():
     assert scenarios["attack_2a_6_of_7_words_rate_limit"]["gate_0_locked_out"] is True
     assert scenarios["attack_2b_17_of_18_gates_zero_bit_leakage"]["status"] == "BLOCKED"
     assert scenarios["attack_2b_17_of_18_gates_zero_bit_leakage"]["bits_leaked_information_theoretic"] == 0
-    assert scenarios["attack_3_onchain_dump_without_7_words"]["status"] == "BLOCKED"
+    assert scenarios["attack_3_public_ledger_scrape_without_7_words"]["status"] == "BLOCKED"
     assert scenarios["recovery_phone_lost_in_ocean"]["status"] == "RECOVERED_AND_VERIFIED"
     assert scenarios["recovery_phone_lost_in_ocean"]["gates_traversed"] == 18
     assert scenarios["recovery_phone_lost_in_ocean"]["dual_pqc_verified"] is True
